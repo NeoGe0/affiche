@@ -61,6 +61,27 @@ function renderOverlayControls(overlay: Partial<OverlayOptions> = {}) {
   return onOverlayChange;
 }
 
+describe('PosterStyleControls groups', () => {
+  it('opens the main groups and folds the optional ones', () => {
+    renderOverlayControls();
+    const group = (title: string) => screen.getByText(title, { selector: 'summary' }).closest('details');
+
+    expect(group('Border')).toHaveAttribute('open');
+    expect(group('Gradient')).toHaveAttribute('open');
+    expect(group('Text')).toHaveAttribute('open');
+    expect(group('Effects')).not.toHaveAttribute('open');
+  });
+
+  it('folds a group from its header', () => {
+    renderOverlayControls();
+    const summary = screen.getByText('Border', { selector: 'summary' });
+
+    fireEvent.click(summary);
+
+    expect(summary.closest('details')).not.toHaveAttribute('open');
+  });
+});
+
 describe('PosterStyleControls gradient', () => {
   it('sends the solid band as a ratio of the poster height', () => {
 

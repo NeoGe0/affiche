@@ -133,16 +133,23 @@
 }
 
 .libraries {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(120px, 1fr) auto auto auto;
+  gap: 4px 16px;
+  list-style: none;
+}
+
+.libraries > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
 }
 
 .libraryRow {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(120px, 1fr) minmax(0, auto);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 16px;
   width: 100%;
   padding: 12px 16px;
   border-radius: var(--radius-lg);
@@ -196,19 +203,20 @@
 }
 
 .coverageValue {
-  min-width: 3.5ch;
+  min-width: 4ch;
   font-size: var(--text-sm);
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
-.libraryCounts {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.errorCount,
+.lockedCount,
+.totalCount {
+  justify-self: end;
   font-size: var(--text-sm);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .errorCount {
@@ -224,16 +232,17 @@
 }
 
 .providers {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 8px 12px;
+  list-style: none;
 }
 
 .provider {
   display: grid;
-  grid-template-columns: minmax(90px, auto) minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 12px;
   font-size: var(--text-md);
 }
 
@@ -259,6 +268,7 @@
 }
 
 .providerCount {
+  justify-self: end;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }

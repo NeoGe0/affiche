@@ -96,15 +96,13 @@ export function DashboardPage({ onOpenLibrary }: DashboardPageProps) {
                       <span className={styles.libraryServer}>{row.media_server_name}</span>
                     </span>
                     <Coverage stats={row.stats} />
-                    <span className={styles.libraryCounts}>
-                      {row.stats.errors > 0 && (
-                        <span className={styles.errorCount}>{format(row.stats.errors)} failed</span>
-                      )}
-                      {row.stats.locked > 0 && (
-                        <span className={styles.lockedCount}>{format(row.stats.locked)} locked</span>
-                      )}
-                      <span className={styles.totalCount}>{format(row.stats.total)} items</span>
+                    <span className={styles.errorCount}>
+                      {row.stats.errors > 0 && `${format(row.stats.errors)} failed`}
                     </span>
+                    <span className={styles.lockedCount}>
+                      {row.stats.locked > 0 && `${format(row.stats.locked)} locked`}
+                    </span>
+                    <span className={styles.totalCount}>{format(row.stats.total)} items</span>
                   </button>
                 </li>
               ))}
