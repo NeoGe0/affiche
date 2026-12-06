@@ -32,30 +32,30 @@ export function EpisodeList({
   onBack,
 }: EpisodeListProps) {
   const toast = useToast();
-  const [episodes, setEpisodes] = useState<ItemEpisode[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+
+  const [loaded, setLoaded] = useState<{ key: string; episodes: ItemEpisode[] } | null>(null);
+  const key = `${mediaServerId}/${libraryId}/${showId}/${seasonNumber}`;
 
   useEffect(() => {
     if (mediaServerId == null) return;
     let cancelled = false;
-
-    setIsLoading(true);
     void (async () => {
       try {
         const data = await libraryApi.getSeasonEpisodes(mediaServerId, libraryId, showId, seasonNumber);
-        if (!cancelled) setEpisodes(data);
+        if (!cancelled) setLoaded({ key, episodes: data });
       } catch (err) {
         if (cancelled) return;
 
-        setEpisodes([]);
+        setLoaded({ key, episodes: [] });
         toast.error(errorMessage(err, 'Could not load the episodes of this season.'),
           { title: 'Episodes' });
-      } finally {
-        if (!cancelled) setIsLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, [mediaServerId, libraryId, showId, seasonNumber, toast]);
+  }, [mediaServerId, libraryId, showId, seasonNumber, key, toast]);
+
+  const isLoading = loaded?.key !== key;
+  const episodes = loaded?.episodes ?? [];
 
   return (
     <div>

@@ -29,15 +29,18 @@ export function useLibraryRows({
   mediaServerId, libraries, enabled, refreshKey = 0,
 }: UseLibraryRowsOptions) {
   const toast = useToast();
-  const [rows, setRows] = useState<LibraryRow[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+
+  const [loaded, setLoaded] = useState<{ listing: string; rows: LibraryRow[] } | null>(null);
+  const [settled, setSettled] = useState<string | null>(null);
 
   const request = useRef(0);
   const libraryKey = libraries.map((l) => l.id).join(',');
+  const active = Boolean(enabled && mediaServerId && libraryKey);
+  const listing = `${mediaServerId}|${libraryKey}`;
+  const requestKey = `${listing}#${refreshKey}`;
 
-  const load = useEffectEvent(async () => {
+  const load = useEffectEvent(async (key: string) => {
     const mine = ++request.current;
-    setIsLoading(true);
     try {
 
       const [pages, summary] = await Promise.all([
@@ -50,28 +53,31 @@ export function useLibraryRows({
       if (mine !== request.current) return;
 
       const statsByLibrary = new Map(summary?.libraries.map((row) => [row.library_id, row.stats]));
-      setRows(libraries.map((library, index) => ({
-        library,
-        items: pages[index].items,
-        total: pages[index].total,
-        stats: statsByLibrary.get(library.id),
-      })));
+      setLoaded({
+        listing,
+        rows: libraries.map((library, index) => ({
+          library,
+          items: pages[index].items,
+          total: pages[index].total,
+          stats: statsByLibrary.get(library.id),
+        })),
+      });
     } catch (error) {
       if (mine !== request.current) return;
       toast.error(errorMessage(error, 'Could not load the libraries of this server.'),
         { title: 'Library' });
     } finally {
-      setIsLoading(false);
+      if (mine === request.current) setSettled(key);
     }
   });
 
   useEffect(() => {
-    if (!enabled || !mediaServerId || !libraryKey) {
-      setRows([]);
-      return;
-    }
-    load();
-  }, [enabled, mediaServerId, libraryKey, refreshKey]);
+    if (!active) return;
+    void load(requestKey);
+  }, [active, requestKey]);
+
+  const isLoading = active && settled !== requestKey;
+  const rows = active && loaded?.listing === listing ? loaded.rows : [];
 
   return { rows, isLoading };
 }

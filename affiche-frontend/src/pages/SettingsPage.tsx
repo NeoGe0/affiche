@@ -29,7 +29,8 @@ export function SettingsPage({ onDataChanged }: SettingsPageProps) {
     tabParam && VALID_TABS.includes(tabParam) ? tabParam : 'media-servers';
 
   const [configs, setConfigs] = useState<Partial<Record<PosterProvider, ServiceConfiguration>>>({});
-  const [isLoading, setIsLoading] = useState(true);
+
+  const [isLoading, setIsLoading] = useState(isAdmin);
   const { reload: reloadProviderStatus } = useProviderStatus();
   const toast = useToast();
 
@@ -60,7 +61,7 @@ export function SettingsPage({ onDataChanged }: SettingsPageProps) {
   }, [isAdmin, reloadProviderStatus, toast]);
 
   const loadOnMount = useEffectEvent(() => {
-    loadConfigs();
+    if (isAdmin) loadConfigs();
   });
 
   useEffect(() => {

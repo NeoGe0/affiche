@@ -12,12 +12,8 @@ FROM python:3.14-slim
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y \
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
-
 COPY affiche-backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --only-binary :all: -r requirements.txt
 
 COPY affiche-backend/affiche/ ./affiche/
 
@@ -33,6 +29,9 @@ ENV PYTHONUNBUFFERED=1 \
     CONFIG_DIR=/data/config
 
 RUN mkdir -p /data/config/db /data/config/posters /data/config/log
+
+COPY --chmod=755 affiche-backend/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+ENTRYPOINT ["docker-entrypoint.sh"]
 
 EXPOSE 8000
 

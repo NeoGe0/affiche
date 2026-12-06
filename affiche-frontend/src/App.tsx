@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
+import { lazy, Suspense, useState, useEffect, useCallback } from 'react';
 import { createBrowserRouter, RouterProvider, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Layout } from './components/layout';
-import { ChangePasswordPage, CollectionsPage, DashboardPage, LibraryPage, SettingsPage, LoginPage, SetupPage, WelcomePage } from './pages';
+import { LibraryPage } from './pages/LibraryPage';
 import { libraryApi, mediaServerApi } from './api';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
@@ -9,6 +9,14 @@ import { ThemeProvider } from './context/ThemeContext';
 import type { Library, MediaServerResponse, SearchHit } from './types';
 import { libraryPath, listingPath, parseLocation } from './routes';
 import styles from './App.module.css';
+
+const CollectionsPage = lazy(() => import('./pages/CollectionsPage').then((m) => ({ default: m.CollectionsPage })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const WelcomePage = lazy(() => import('./pages/WelcomePage').then((m) => ({ default: m.WelcomePage })));
+const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const SetupPage = lazy(() => import('./pages/SetupPage').then((m) => ({ default: m.SetupPage })));
+const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage').then((m) => ({ default: m.ChangePasswordPage })));
 
 interface MediaServerWithLibraries {
   server: MediaServerResponse;
@@ -92,14 +100,32 @@ function AppContent() {
       onSelectCollections={handleSelectCollections}
       onOpenSearchHit={handleOpenSearchHit}
     >
-      <Routes>
-        {
+      <Suspense fallback={null}>
+        <Routes>
+          {
 
 }
-        {(['libraries/:libraryId', 'libraries/:libraryId/items/:itemId'] as const).map((path) => (
+          {(['libraries/:libraryId', 'libraries/:libraryId/items/:itemId'] as const).map((path) => (
+            <Route
+              key={path}
+              path={`servers/:serverId/${path}`}
+              element={
+                <LibraryPage
+                  mediaServerId={selectedMediaServerId}
+                  mediaServerName={selectedServer?.server.name}
+                  libraries={selectedServerLibraries}
+                  allLibraries={allLibraries}
+                  selectedLibraryId={selectedLibraryId}
+                  openItemId={itemId}
+                  onOpenItem={handleOpenItem}
+                  onRefreshLibraries={fetchData}
+                />
+              }
+            />
+          ))}
+          {}
           <Route
-            key={path}
-            path={`servers/:serverId/${path}`}
+            path="servers/:serverId/trash/:libraryId"
             element={
               <LibraryPage
                 mediaServerId={selectedMediaServerId}
@@ -107,63 +133,47 @@ function AppContent() {
                 libraries={selectedServerLibraries}
                 allLibraries={allLibraries}
                 selectedLibraryId={selectedLibraryId}
-                openItemId={itemId}
-                onOpenItem={handleOpenItem}
+                mode="trash"
                 onRefreshLibraries={fetchData}
               />
             }
           />
-        ))}
-        {}
-        <Route
-          path="servers/:serverId/trash/:libraryId"
-          element={
-            <LibraryPage
-              mediaServerId={selectedMediaServerId}
-              mediaServerName={selectedServer?.server.name}
-              libraries={selectedServerLibraries}
-              allLibraries={allLibraries}
-              selectedLibraryId={selectedLibraryId}
-              mode="trash"
-              onRefreshLibraries={fetchData}
-            />
-          }
-        />
-        <Route
-          path="servers/:serverId/collections/:libraryId"
-          element={
-            <CollectionsPage
-              mediaServerId={selectedMediaServerId}
-              mediaServerName={selectedServer?.server.name}
-              libraries={selectedServerLibraries}
-              selectedLibraryId={selectedLibraryId}
-            />
-          }
-        />
-        <Route
-          path="dashboard"
-          element={<DashboardPage onOpenLibrary={handleSelectLibrary} />}
-        />
-        <Route path="settings" element={<SettingsPage onDataChanged={fetchData} />} />
-        {
+          <Route
+            path="servers/:serverId/collections/:libraryId"
+            element={
+              <CollectionsPage
+                mediaServerId={selectedMediaServerId}
+                mediaServerName={selectedServer?.server.name}
+                libraries={selectedServerLibraries}
+                selectedLibraryId={selectedLibraryId}
+              />
+            }
+          />
+          <Route
+            path="dashboard"
+            element={<DashboardPage onOpenLibrary={handleSelectLibrary} />}
+          />
+          <Route path="settings" element={<SettingsPage onDataChanged={fetchData} />} />
+          {
 }
-        <Route
-          path="welcome"
-          element={
-            <WelcomePage
-              mediaServers={mediaServers}
-              onDataChanged={fetchData}
-              onOpenLibrary={handleSelectLibrary}
-            />
-          }
-        />
-        {
+          <Route
+            path="welcome"
+            element={
+              <WelcomePage
+                mediaServers={mediaServers}
+                onDataChanged={fetchData}
+                onOpenLibrary={handleSelectLibrary}
+              />
+            }
+          />
+          {
 }
-        <Route
-          path="*"
-          element={<Navigate to={defaultServerId ? libraryPath(defaultServerId) : '/welcome'} replace />}
-        />
-      </Routes>
+          <Route
+            path="*"
+            element={<Navigate to={defaultServerId ? libraryPath(defaultServerId) : '/welcome'} replace />}
+          />
+        </Routes>
+      </Suspense>
     </Layout>
   );
 }
@@ -180,36 +190,42 @@ function AppRoutes() {
   }
 
   if (isAuthenticated && passwordChangeRequired) {
-    return <ChangePasswordPage />;
+    return (
+      <Suspense fallback={null}>
+        <ChangePasswordPage />
+      </Suspense>
+    );
   }
 
   return (
-    <Routes>
-      <Route
-        path="/login"
-        element={
-          isAuthenticated ? <Navigate to="/" replace />
-            : setupRequired ? <Navigate to="/setup" replace />
-            : <LoginPage />
-        }
-      />
-      <Route
-        path="/setup"
-        element={
-          setupRequired ? <SetupPage />
-            : isAuthenticated ? <Navigate to="/" replace />
-            : <Navigate to="/login" replace />
-        }
-      />
-      <Route
-        path="/*"
-        element={
-          isAuthenticated ? <AppContent />
-            : setupRequired ? <Navigate to="/setup" replace />
-            : <Navigate to="/login" replace />
-        }
-      />
-    </Routes>
+    <Suspense fallback={null}>
+      <Routes>
+        <Route
+          path="/login"
+          element={
+            isAuthenticated ? <Navigate to="/" replace />
+              : setupRequired ? <Navigate to="/setup" replace />
+              : <LoginPage />
+          }
+        />
+        <Route
+          path="/setup"
+          element={
+            setupRequired ? <SetupPage />
+              : isAuthenticated ? <Navigate to="/" replace />
+              : <Navigate to="/login" replace />
+          }
+        />
+        <Route
+          path="/*"
+          element={
+            isAuthenticated ? <AppContent />
+              : setupRequired ? <Navigate to="/setup" replace />
+              : <Navigate to="/login" replace />
+          }
+        />
+      </Routes>
+    </Suspense>
   );
 }
 

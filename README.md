@@ -195,6 +195,7 @@ secrets externally, from a vault, or when replaying an install elsewhere:
 | `ENCRYPTION_KEY` | generated | Encrypts stored Plex/Jellyfin/provider tokens. Any string works, it gets derived into a valid key. **Changing it makes stored tokens unreadable.** |
 | `AUTH_SECRET` | generated | Signs the session cookie. Changing it just logs you out. |
 | `DATABASE_URL` | SQLite under `CONFIG_DIR` | Only useful to move off SQLite. |
+| `PUID` / `PGID` | `1000` | The user the app runs as inside the container. On start it takes ownership of `CONFIG_DIR`, so match them to your host user if you bind-mount a folder. |
 
 The table above is the whole surface — [`affiche-backend/.env.example`](affiche-backend/.env.example)
 is a copy-pasteable stub of the same two variables.
@@ -222,13 +223,13 @@ the URL private.
 Two apps, run side by side. The Vite dev server proxies `/affiche` to the backend, so there is no
 CORS to deal with.
 
-**Backend** (Python 3.11+)
+**Backend** (Python 3.14)
 
 ```bash
 cd affiche-backend
 python -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 uvicorn affiche.main:app --reload --port 8000
 ```
 

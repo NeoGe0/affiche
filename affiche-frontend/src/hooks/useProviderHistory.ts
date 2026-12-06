@@ -10,13 +10,14 @@ export function useProviderHistory(initialDays: number = DEFAULT_WINDOW) {
   const [days, setDays] = useState(initialDays);
   const [history, setHistory] = useState<ProviderHistory | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshToken, setRefreshToken] = useState(0);
+
+  const [settled, setSettled] = useState<string | null>(null);
+  const requestKey = `${days}#${refreshToken}`;
   const latestRequest = useRef(0);
 
-  const fetchHistory = useEffectEvent(async (window: number) => {
+  const fetchHistory = useEffectEvent(async (window: number, key: string) => {
     const request = ++latestRequest.current;
-    setIsRefreshing(true);
     try {
       const next = await dashboardApi.getProviderHistory(window);
       if (request !== latestRequest.current) return;
@@ -26,13 +27,15 @@ export function useProviderHistory(initialDays: number = DEFAULT_WINDOW) {
       if (request !== latestRequest.current) return;
       setError(errorMessage(e, 'Failed to load the provider history.'));
     } finally {
-      if (request === latestRequest.current) setIsRefreshing(false);
+      if (request === latestRequest.current) setSettled(key);
     }
   });
 
   useEffect(() => {
-    void fetchHistory(days);
-  }, [days, refreshToken]);
+    void fetchHistory(days, requestKey);
+  }, [days, requestKey]);
+
+  const isRefreshing = settled !== requestKey;
 
   return {
     history,

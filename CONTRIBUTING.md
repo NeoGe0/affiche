@@ -25,6 +25,22 @@ Security problems go through [SECURITY.md](SECURITY.md), **not** the issue track
 
 See [Development](README.md#development) in the README.
 
+### Changing a Python dependency
+
+Edit `requirements.in` (runtime) or `requirements-dev.in` (tests and tooling), never the `.txt`
+files: those are hash-pinned locks generated from the `.in` files, and the image and CI install
+exactly what they pin. Then regenerate both locks from `affiche-backend/` (`uv` is in the dev lock):
+
+```bash
+uv pip compile --universal --python-version 3.14 --generate-hashes requirements.in -o requirements.txt
+uv pip compile --universal --python-version 3.14 --generate-hashes requirements-dev.in -o requirements-dev.txt
+```
+
+Add `--upgrade` to move everything to the latest versions, or `--upgrade-package <name>` for one.
+Keep `--universal`: without it, a lock generated on Windows or macOS drops Linux-only packages the
+image needs. The image installs wheels only, so a pin with no prebuilt wheel for Python 3.14 on
+Linux fails the image build.
+
 ## Before opening a PR
 
 Everything must be green — CI runs exactly these:
@@ -32,7 +48,7 @@ Everything must be green — CI runs exactly these:
 ```bash
 cd affiche-backend  && python -m pytest -q                   # venv activated
 cd affiche-frontend && npm run test
-cd affiche-frontend && npx tsc --noEmit -p tsconfig.app.json
+cd affiche-frontend && npm run build                          # typechecks the tests too
 cd affiche-frontend && npm run lint
 ```
 

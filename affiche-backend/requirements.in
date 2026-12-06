@@ -1,0 +1,42 @@
+# Direct runtime dependencies. requirements.txt is the lock generated from this file —
+# edit here, then regenerate (see requirements-dev.in).
+#
+# Every entry here is imported by the app or required by something that is. If you add one,
+# say which module needs it — an unused dependency is dead weight in the image and a supply-chain
+# surface for nothing.
+
+# Web Framework
+fastapi>=0.115.0  # Annotated[Model, Query()] query-parameter models
+uvicorn[standard]>=0.27.0
+# No direct import: FastAPI needs it to parse File/Form (service.py's poster+font uploads) and
+# `await request.form()` (the Plex webhook, which posts multipart). Removing it turns those
+# endpoints into a 500 at request time, not an ImportError at startup — so it looks unused.
+python-multipart>=0.0.6
+
+# Database — SQLite only. DATABASE_URL stays overridable because it selects an engine, but no
+# other driver ships; see docs/ARCHITECTURE.md.
+sqlalchemy>=2.0.25
+alembic>=1.16  # alembic.ini uses path_separator
+
+# Plex API
+plexapi>=4.15.10
+
+# External APIs
+requests>=2.31.0
+
+# Image Processing
+Pillow>=10.3.0
+# overlay_generator.py builds the gradient with it — a runtime dependency, not a test one.
+numpy
+
+# Security
+PyJWT>=2.10.0
+# Fernet and key derivation in encryption.py / env_config.py.
+cryptography>=42.0.0
+bcrypt>=4.0.1
+python-dotenv>=1.0.1
+
+# Validation
+pydantic>=2.5.3
+
+tvdb-v4-official

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { errorMessage, libraryApi } from '../api';
 import { useToast } from '../context/ToastContext';
 import type { ItemFilter, Library, LibraryItem, SortState } from '../types';
@@ -142,23 +142,36 @@ export function useLibraryItems({
     loadedPages.current = targetPage + 1;
   }, [selectedLibrary, fetchLibraryPage]);
 
-  useEffect(() => {
-    listing.current += 1;
+  const listingKey = JSON.stringify(
+    [search, selectedLibrary?.id, filter, provider, mediaServerId, isTrash, sort.by, sort.dir]);
+  const [shownListing, setShownListing] = useState(listingKey);
+  if (shownListing !== listingKey) {
+    setShownListing(listingKey);
     setItems([]);
-    loadedPages.current = 0;
     setTotal(0);
-  }, [search, selectedLibrary?.id, filter, provider, mediaServerId, isTrash, sort]);
+  }
+  useLayoutEffect(() => {
+    listing.current += 1;
+    loadedPages.current = 0;
+  }, [listingKey]);
 
   const libraryKey = libraries.map((l) => l.id).join(',');
 
+  const loadKey = enabled && mediaServerId && libraryKey ? `${libraryKey}|${listingKey}` : null;
+  const [requestedLoad, setRequestedLoad] = useState<string | null>(null);
+  if (requestedLoad !== loadKey) {
+    setRequestedLoad(loadKey);
+    if (loadKey) setIsLoading(true);
+  }
+
   const loadFirstPage = useEffectEvent(() => {
-    fetchItems();
+    fetchItems(true);
   });
 
   useEffect(() => {
-    if (!enabled || !mediaServerId || !libraryKey) return;
+    if (!loadKey) return;
     loadFirstPage();
-  }, [enabled, mediaServerId, libraryKey, selectedLibrary?.id, isTrash, search, filter, provider, sort]);
+  }, [loadKey]);
 
   const hasMore = items.length < total;
 

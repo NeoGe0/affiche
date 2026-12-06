@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 
 import { errorMessage, libraryApi } from '../../api';
@@ -35,8 +35,9 @@ export function ItemPickerModal({
   const toast = useToast();
   const [search, setSearch] = useState('');
   const [debounced, setDebounced] = useState('');
-  const [items, setItems] = useState<LibraryItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+
+  const [loaded, setLoaded] = useState<{ query: string; items: LibraryItem[] } | null>(null);
+  const latestRequest = useRef(0);
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
 
   useEffect(() => {
@@ -44,25 +45,27 @@ export function ItemPickerModal({
     return () => clearTimeout(timer);
   }, [search]);
 
-  const fetchItems = useEffectEvent(async () => {
+  const fetchItems = useEffectEvent(async (query: string) => {
+    const request = ++latestRequest.current;
     try {
       const page = await libraryApi.getLibraryItems(mediaServerId, libraryId, {
-        search: debounced || undefined,
+        search: query || undefined,
         pageSize: PAGE_SIZE,
       });
-      setItems(page.items);
+      if (request === latestRequest.current) setLoaded({ query, items: page.items });
     } catch (error) {
+      if (request !== latestRequest.current) return;
       toast.error(errorMessage(error, 'Failed to load items.'), { title: 'Items' });
-      setItems([]);
-    } finally {
-      setIsLoading(false);
+      setLoaded({ query, items: [] });
     }
   });
 
   useEffect(() => {
-    setIsLoading(true);
-    void fetchItems();
+    void fetchItems(debounced);
   }, [debounced]);
+
+  const isLoading = loaded?.query !== debounced;
+  const items = loaded?.items ?? [];
 
   const toggle = (id: number) =>
     setSelected((prev) => {

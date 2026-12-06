@@ -12,39 +12,37 @@ interface UseCollectionsOptions {
 
 export function useCollections({ mediaServerId, libraryId, search }: UseCollectionsOptions) {
   const toast = useToast();
-  const [collections, setCollections] = useState<Collection[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+
+  const [loaded, setLoaded] = useState<{ key: string; collections: Collection[] } | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [refreshToken, setRefreshToken] = useState(0);
   const latestRequest = useRef(0);
 
+  const hasListing = Boolean(mediaServerId && libraryId);
   const listingKey = `${mediaServerId ?? ''}|${libraryId ?? ''}|${search}`;
+  const requestKey = `${listingKey}#${refreshToken}`;
 
-  const fetchCollections = useEffectEvent(async () => {
-    if (!mediaServerId || !libraryId) {
-      setCollections([]);
-      setIsLoading(false);
-      return;
-    }
+  const fetchCollections = useEffectEvent(async (key: string) => {
+    if (!mediaServerId || !libraryId) return;
     const request = ++latestRequest.current;
     try {
       const page = await collectionsApi.getCollections(mediaServerId, libraryId,
                                                        { search: search || undefined });
       if (request !== latestRequest.current) return;
-      setCollections(page.collections);
+      setLoaded({ key, collections: page.collections });
     } catch (error) {
       if (request !== latestRequest.current) return;
       toast.error(errorMessage(error, 'Failed to load collections.'), { title: 'Collections' });
-      setCollections([]);
-    } finally {
-      if (request === latestRequest.current) setIsLoading(false);
+      setLoaded({ key, collections: [] });
     }
   });
 
   useEffect(() => {
-    setIsLoading(true);
-    void fetchCollections();
-  }, [listingKey, refreshToken]);
+    void fetchCollections(requestKey);
+  }, [requestKey]);
+
+  const isLoading = hasListing && loaded?.key !== requestKey;
+  const collections = hasListing && loaded ? loaded.collections : [];
 
   const reload = () => setRefreshToken((n) => n + 1);
 

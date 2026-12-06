@@ -1,0 +1,18 @@
+# Test-only dependencies, layered on the runtime ones. CI and local dev install
+# requirements-dev.txt; the image installs requirements.txt only.
+#
+# Regenerate both locks after editing either .in file:
+#   uv pip compile --universal --python-version 3.14 --generate-hashes requirements.in -o requirements.txt
+#   uv pip compile --universal --python-version 3.14 --generate-hashes requirements-dev.in -o requirements-dev.txt
+# Upgrade everything: add --upgrade. One package: --upgrade-package <name>.
+
+-c requirements.txt
+-r requirements.in
+
+# Tests
+pytest
+# Required by fastapi.testclient / starlette.testclient — without it the route tests
+# fail at collection rather than running.
+httpx2
+# Generates the two lock files (commands above).
+uv

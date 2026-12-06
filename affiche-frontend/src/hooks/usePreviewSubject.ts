@@ -13,26 +13,19 @@ export function usePreviewSubject(language: string) {
   const [subject, setSubject] = useState<PreviewSubject | null>(() =>
     parsePreviewSubject(localStorage.getItem(STORAGE_KEY))
   );
-  const [artworkUrl, setArtworkUrl] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+
+  const [result, setResult] = useState<{
+    subject: PreviewSubject;
+    language: string;
+    artworkUrl: string | null;
+    error: string | null;
+  } | null>(null);
+
+  const lookable = subject !== null && (subject.tmdbId !== undefined || subject.tvdbId !== undefined);
 
   useEffect(() => {
-    if (!subject) {
-      setArtworkUrl(null);
-      setError(null);
-      return;
-    }
-
-    if (subject.tmdbId === undefined && subject.tvdbId === undefined) {
-      setArtworkUrl(null);
-      setError(`${subject.title} has no TMDB or TVDB id to look artwork up by`);
-      return;
-    }
-
+    if (!subject || !lookable) return;
     let cancelled = false;
-    setIsLoading(true);
-    setError(null);
 
     const load = async () => {
       try {
@@ -44,14 +37,18 @@ export function usePreviewSubject(language: string) {
         });
         if (cancelled) return;
 
-        setArtworkUrl(candidates[0]?.url ?? null);
-        if (candidates.length === 0) setError(`No artwork found for ${subject.title}`);
+        setResult({
+          subject,
+          language,
+          artworkUrl: candidates[0]?.url ?? null,
+          error: candidates.length === 0 ? `No artwork found for ${subject.title}` : null,
+        });
       } catch (err) {
         if (cancelled) return;
-        setArtworkUrl(null);
-        setError(errorMessage(err, 'Failed to load preview artwork'));
-      } finally {
-        if (!cancelled) setIsLoading(false);
+        setResult({
+          subject, language, artworkUrl: null,
+          error: errorMessage(err, 'Failed to load preview artwork'),
+        });
       }
     };
 
@@ -60,7 +57,16 @@ export function usePreviewSubject(language: string) {
     return () => {
       cancelled = true;
     };
-  }, [subject, language]);
+  }, [subject, lookable, language]);
+
+  const answered = result !== null && result.subject === subject && result.language === language;
+  const isLoading = lookable && !answered;
+
+  const artworkUrl = !lookable ? null : answered ? result.artworkUrl : (result?.artworkUrl ?? null);
+  const error = !subject ? null
+    : !lookable ? `${subject.title} has no TMDB or TVDB id to look artwork up by`
+    : answered ? result.error
+    : null;
 
   const choose = (next: PreviewSubject) => {
     localStorage.setItem(STORAGE_KEY, serializePreviewSubject(next));

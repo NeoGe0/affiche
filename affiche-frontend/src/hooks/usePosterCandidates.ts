@@ -39,14 +39,17 @@ export function usePosterCandidates({
 
   const canBrowse = collectionId !== undefined || tmdbId !== undefined || tvdbId !== undefined;
 
-  const fetchGrid = async () => {
-    if (!canBrowse) {
-      setPosters([]);
-      setIsLoading(false);
-      return;
-    }
-    setIsLoading(true);
+  const gridKey = JSON.stringify(
+    [seasonNumber, tmdbIdOverride, tmdbSeasonNumberOverride, provider, language, canBrowse, collectionId]);
+  const [requestedGrid, setRequestedGrid] = useState<string | null>(null);
+  if (requestedGrid !== gridKey) {
+    setRequestedGrid(gridKey);
     setError(null);
+    setIsLoading(canBrowse);
+    if (!canBrowse) setPosters([]);
+  }
+
+  const fetchGrid = async () => {
     try {
       const candidates =
         collectionId !== undefined
@@ -85,9 +88,8 @@ export function usePosterCandidates({
   });
 
   useEffect(() => {
-    refetch();
-  }, [seasonNumber, tmdbIdOverride, tmdbSeasonNumberOverride, provider, language, canBrowse,
-      collectionId]);
+    if (canBrowse) refetch();
+  }, [gridKey, canBrowse]);
 
   const search = async (name: string, year?: number) => {
     setIsSearching(true);

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { errorMessage, libraryApi } from '../api';
 import { useToast } from '../context/ToastContext';
@@ -32,9 +32,11 @@ export function useItemSelection({
   const [allMatching, setAllMatching] = useState<{ key: string; ids: ReadonlySet<number> } | null>(null);
   const anchor = useRef<number | null>(null);
 
-  useEffect(() => {
+  const [prunedFor, setPrunedFor] = useState(items);
+  if (prunedFor !== items) {
+    setPrunedFor(items);
     setSelected((prev) => pruneSelection(prev, items));
-  }, [items]);
+  }
 
   const matching = allMatching?.key === listingKey ? allMatching.ids : null;
   const current = matching ?? selected;
