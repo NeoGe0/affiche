@@ -45,3 +45,4 @@ class LibraryItem(BaseModel):
     media_container: Optional[str] = None
     media_bitrate: Optional[int] = None
     media_size_bytes: Optional[int] = None
+    audience_rating: Optional[float] = None

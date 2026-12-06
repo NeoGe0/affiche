@@ -37,6 +37,7 @@ def test_a_naive_watermark_is_read_as_utc():
 
 def _item(i):
     return SimpleNamespace(id=i, title=f"t{i}", type="movie", year=2000, release_date=None,
+                           audience_rating=None,
                            added_at=None, updated_at=None, imdb_id=None, tmdb_id=None,
                            tvdb_id=None, poster_url=None,
                            **{f: None for f in _MEDIA_FIELDS})

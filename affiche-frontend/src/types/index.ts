@@ -123,6 +123,8 @@ export interface LibraryItem {
   media_bitrate?: number | null;
   media_size_bytes?: number | null;
 
+  audience_rating?: number | null;
+
   deleted_at?: string;
 }
 
@@ -434,6 +436,7 @@ export interface LibrarySettings {
 
   overlay_options?: Record<string, unknown> | null;
   text_options?: Record<string, unknown> | null;
+  badge_options?: Record<string, unknown> | null;
 
   style_profile_id?: number | null;
   track_episodes: boolean;
@@ -494,6 +497,28 @@ export interface TextOptions {
   auto_wrap_threshold_ratio: number;
 }
 
+export type BadgeLayout = 'pills' | 'ghost' | 'band' | 'title' | 'tabs';
+
+export interface BadgeOptions {
+  enabled: boolean;
+  layout: BadgeLayout;
+
+  corner: 'left' | 'right';
+  text_color: string;
+  text_opacity: number;
+
+  text_size: number;
+  background_color: string;
+  background_opacity: number;
+
+  background_size: number;
+  show_resolution: boolean;
+  show_video_codec: boolean;
+  show_audio_codec: boolean;
+  show_audio_channels: boolean;
+  show_score: boolean;
+}
+
 export interface GenerationOptions {
   jpeg_quality: number;
 }
@@ -508,6 +533,7 @@ export interface StyleProfile {
   name: string;
   overlay_options?: Record<string, unknown> | null;
   text_options?: Record<string, unknown> | null;
+  badge_options?: Record<string, unknown> | null;
 
   library_count: number;
 }
@@ -516,6 +542,7 @@ export interface PosterConfig {
   overlay_options: OverlayOptions;
   text_options: TextOptions;
   generation_options: GenerationOptions;
+  badge_options: BadgeOptions;
 }
 
 export interface SearchHit extends LibraryItem {

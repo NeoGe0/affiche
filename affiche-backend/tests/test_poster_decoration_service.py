@@ -184,9 +184,8 @@ class TestPosterDecorationServiceDecorate:
         text_options = TextOptions()
 
         mock_renderer = MagicMock()
-        mock_renderer.render_text.return_value = Image.new(
-            "RGBA", (2000, 3000), (255, 0, 0, 255)
-        )
+        mock_renderer.render_text_boxed.return_value = (
+            Image.new("RGBA", (2000, 3000), (255, 0, 0, 255)), None)
 
         mock_composer = MagicMock()
         mock_composer.apply_overlay_to_image.return_value = Image.new(
@@ -207,13 +206,13 @@ class TestPosterDecorationServiceDecorate:
 
         service.decorate_poster(buffer.getvalue(), "Test Title")
 
-        mock_renderer.render_text.assert_called_once()
+        mock_renderer.render_text_boxed.assert_called_once()
 
     def test_decorate_uses_per_call_text_options_override(self):
         override_text = TextOptions(text_offset_ratio=0.30, font_name="Override.ttf")
 
         mock_renderer = MagicMock()
-        mock_renderer.render_text.return_value = Image.new("RGBA", (2000, 3000), (255, 0, 0, 255))
+        mock_renderer.render_text_boxed.return_value = (Image.new("RGBA", (2000, 3000), (255, 0, 0, 255)), None)
         mock_composer = MagicMock()
         mock_composer.apply_overlay_to_image.return_value = Image.new("RGBA", (2000, 3000), (255, 0, 0, 255))
 
@@ -227,20 +226,22 @@ class TestPosterDecorationServiceDecorate:
 
         service.decorate_poster(b"img", "Test Title", text_options=override_text)
 
-        assert mock_renderer.render_text.call_args.args[2] is override_text
+        assert mock_renderer.render_text_boxed.call_args.args[2] is override_text
 
     def test_decorate_uses_per_call_overlay_override_bypassing_cache(self):
         mock_generator = MagicMock()
         mock_generator.generate_overlay.return_value = Image.new("RGBA", (10, 10), (0, 0, 0, 255))
         mock_composer = MagicMock()
         mock_composer.apply_overlay_to_image.return_value = Image.new("RGBA", (10, 10), (0, 0, 0, 255))
+        mock_renderer = MagicMock()
+        mock_renderer.render_text_boxed.return_value = (Image.new("RGBA", (10, 10), (0, 0, 0, 255)), None)
 
         service = PosterDecorationService(
             options=OverlayOptions(),
             text_options=TextOptions(),
             generator=mock_generator,
             composer=mock_composer,
-            text_renderer=MagicMock(),
+            text_renderer=mock_renderer,
         )
 
         override_overlay = OverlayOptions(border_enabled=True, border_px=25)
@@ -251,7 +252,7 @@ class TestPosterDecorationServiceDecorate:
     def test_decorate_uses_shared_defaults_when_no_override(self):
         text_options = TextOptions(text_offset_ratio=0.2)
         mock_renderer = MagicMock()
-        mock_renderer.render_text.return_value = Image.new("RGBA", (10, 10), (0, 0, 0, 255))
+        mock_renderer.render_text_boxed.return_value = (Image.new("RGBA", (10, 10), (0, 0, 0, 255)), None)
         mock_composer = MagicMock()
         mock_composer.apply_overlay_to_image.return_value = Image.new("RGBA", (10, 10), (0, 0, 0, 255))
 
@@ -265,16 +266,15 @@ class TestPosterDecorationServiceDecorate:
 
         service.decorate_poster(b"img", "Title")
 
-        assert mock_renderer.render_text.call_args.args[2] is text_options
+        assert mock_renderer.render_text_boxed.call_args.args[2] is text_options
 
     def test_decorate_skips_text_when_empty_title(self):
         overlay_options = OverlayOptions()
         text_options = TextOptions()
 
         mock_renderer = MagicMock()
-        mock_renderer.render_text.return_value = Image.new(
-            "RGBA", (2000, 3000), (255, 0, 0, 255)
-        )
+        mock_renderer.render_text_boxed.return_value = (
+            Image.new("RGBA", (2000, 3000), (255, 0, 0, 255)), None)
 
         mock_composer = MagicMock()
         mock_composer.apply_overlay_to_image.return_value = Image.new(
@@ -295,7 +295,7 @@ class TestPosterDecorationServiceDecorate:
 
         service.decorate_poster(buffer.getvalue(), "")
 
-        mock_renderer.render_text.assert_not_called()
+        mock_renderer.render_text_boxed.assert_not_called()
 
 class TestPosterDecorationServiceOutputFormat:
 

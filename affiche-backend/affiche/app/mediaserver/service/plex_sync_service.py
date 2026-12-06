@@ -121,6 +121,7 @@ class PlexSynchronisationService:
                 tmdb_id=fetched.tmdb_id,
                 tvdb_id=fetched.tvdb_id,
                 poster_url=fetched.poster_url,
+                audience_rating=fetched.audience_rating,
                 **{field: getattr(fetched, field) for field in MEDIA_FIELDS},
             )
         ])
@@ -213,6 +214,7 @@ class PlexSynchronisationService:
                     tmdb_id=item.tmdb_id,
                     tvdb_id=item.tvdb_id,
                     poster_url=item.poster_url,
+                    audience_rating=item.audience_rating,
                     **{field: getattr(item, field) for field in MEDIA_FIELDS},
                 )
             except Exception:

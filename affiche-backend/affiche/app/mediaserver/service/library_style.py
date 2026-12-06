@@ -3,6 +3,7 @@ from typing import NamedTuple, Optional
 
 from sqlalchemy.orm import Session
 
+from affiche.app.image.model.badge_options import BadgeOptions
 from affiche.app.image.model.overlay_options import OverlayOptions
 from affiche.app.image.model.text_options import TextOptions
 from affiche.app.mediaserver.library.settings.library_settings_service import LibrarySettingsService
@@ -13,6 +14,7 @@ logger = logging.getLogger(__name__)
 class LibraryPosterStyle(NamedTuple):
     overlay_options: Optional[OverlayOptions] = None
     text_options: Optional[TextOptions] = None
+    badge_options: Optional[BadgeOptions] = None
 
 GLOBAL_STYLE = LibraryPosterStyle()
 
@@ -33,6 +35,7 @@ def resolve_library_style(session: Session, library_id: int) -> LibraryPosterSty
     return LibraryPosterStyle(
         overlay_options=_parse_style(OverlayOptions, source.overlay_options, library_id),
         text_options=_parse_style(TextOptions, source.text_options, library_id),
+        badge_options=_parse_style(BadgeOptions, source.badge_options, library_id),
     )
 
 def _parse_style(model, stored: Optional[dict], library_id: int):

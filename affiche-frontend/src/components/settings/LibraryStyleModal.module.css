@@ -113,6 +113,9 @@
 .previewColumn {
   flex-shrink: 0;
   width: 240px;
+
+  position: sticky;
+  top: 0;
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-md);
@@ -136,6 +139,7 @@
   }
 
   .previewColumn {
+    position: static;
     width: min(240px, 100%);
     align-self: center;
   }

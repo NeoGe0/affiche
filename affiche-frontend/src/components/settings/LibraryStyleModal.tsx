@@ -12,6 +12,7 @@ import type {
   OverlayOptions,
   StyleProfile,
   TextOptions,
+  BadgeOptions,
 } from '../../types';
 import {
   customStylePatch,
@@ -95,6 +96,9 @@ export function LibraryStyleModal({
   const updateText = (changes: Partial<TextOptions>) => {
     if (style) setDraft({ ...style, text: { ...style.text, ...changes } });
   };
+  const updateBadges = (changes: Partial<BadgeOptions>) => {
+    if (style) setDraft({ ...style, badges: { ...style.badges, ...changes } });
+  };
 
   const handleSaveAsProfile = async () => {
     if (!style || !newProfileName.trim()) return;
@@ -104,6 +108,7 @@ export function LibraryStyleModal({
         name: newProfileName.trim(),
         overlay_options: { ...style.overlay },
         text_options: { ...style.text },
+        badge_options: { ...style.badges },
       });
       setProfiles((prev) => [...prev, created]);
       setNewProfileName('');
@@ -253,6 +258,7 @@ export function LibraryStyleModal({
                 title={SAMPLE_TITLE}
                 overlayOptions={style.overlay}
                 textOptions={style.text}
+                badgeOptions={style.badges}
               />
             </div>
             <div className={styles.controlsColumn}>
@@ -261,6 +267,8 @@ export function LibraryStyleModal({
                 textOptions={style.text}
                 onOverlayChange={updateOverlay}
                 onTextChange={updateText}
+                badgeOptions={style.badges}
+                onBadgeChange={updateBadges}
                 fonts={fonts}
               />
 

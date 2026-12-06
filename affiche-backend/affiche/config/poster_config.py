@@ -1,4 +1,4 @@
-from affiche.app.image.model import OverlayOptions, TextOptions, GenerationOptions
+from affiche.app.image.model import BadgeOptions, OverlayOptions, TextOptions, GenerationOptions
 
 OVERLAY_OPTIONS = OverlayOptions(border_enabled=True,
                                  border_px=30,
@@ -25,3 +25,5 @@ TEXT_OPTIONS = TextOptions(font_color="#FFFFFF",
                            font_name="BebasNeue-Regular.ttf")
 
 GENERATION_OPTIONS = GenerationOptions(jpeg_quality=90)
+
+BADGE_OPTIONS = BadgeOptions()

@@ -8,6 +8,7 @@ export interface LibrarySettingsUpdate {
 
   overlay_options?: Record<string, unknown> | null;
   text_options?: Record<string, unknown> | null;
+  badge_options?: Record<string, unknown> | null;
   style_profile_id?: number | null;
   track_episodes?: boolean;
   track_collections?: boolean;

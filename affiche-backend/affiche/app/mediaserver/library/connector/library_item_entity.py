@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import String, DateTime, Integer, BigInteger, Text, ForeignKey, UniqueConstraint, false
+from sqlalchemy import String, DateTime, Float, Integer, BigInteger, Text, ForeignKey, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from affiche.config import Base
@@ -52,6 +52,7 @@ class LibraryItemEntity(Base):
     media_container: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     media_bitrate: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     media_size_bytes: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    audience_rating: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
 
     title_mismatched: Mapped[bool] = mapped_column(default=False, server_default=false(),
                                                    nullable=False)

@@ -3,6 +3,7 @@ from typing import Any, List, Optional
 from sqlalchemy.orm import Session
 
 from affiche.app.image.model.overlay_options import OverlayOptions
+from affiche.app.image.model.badge_options import BadgeOptions
 from affiche.app.image.model.text_options import TextOptions
 from affiche.app.style_profile.model.style_profile import StyleProfile
 from affiche.app.style_profile.service.style_profile_repository import StyleProfileRepository
@@ -31,13 +32,15 @@ class StyleProfileService:
     def create_profile(self,
                        name: str,
                        overlay_options: Optional[dict[str, Any]] = None,
-                       text_options: Optional[dict[str, Any]] = None) -> StyleProfile:
+                       text_options: Optional[dict[str, Any]] = None,
+                       badge_options: Optional[dict[str, Any]] = None) -> StyleProfile:
         name = name.strip()
         self._assert_name_free(name)
         return self._repository.create(StyleProfile(
             name=name,
             overlay_options=_validated(OverlayOptions, overlay_options),
             text_options=_validated(TextOptions, text_options),
+            badge_options=_validated(BadgeOptions, badge_options),
         ))
 
     def update_profile(self,
@@ -53,6 +56,8 @@ class StyleProfileService:
             profile.overlay_options = _validated(OverlayOptions, updates["overlay_options"])
         if "text_options" in updates:
             profile.text_options = _validated(TextOptions, updates["text_options"])
+        if "badge_options" in updates:
+            profile.badge_options = _validated(BadgeOptions, updates["badge_options"])
 
         return self._repository.update(profile)
 

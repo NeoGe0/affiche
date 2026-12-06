@@ -175,6 +175,7 @@ describe('toLibrarySettingsUpdate', () => {
       auto_pickup_action: 'upload',
       overlay_options: { border_px: 42 },
       text_options: { all_caps: true },
+      badge_options: null,
       style_profile_id: null,
     });
   });

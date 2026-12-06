@@ -192,7 +192,7 @@ def apply_collection_poster(media_server_id: int,
                                 get_library_collection_service)):
     service.get_collection(media_server_id, library_id, collection_id)
 
-    overlay_options, text_options = request.style_overrides()
+    overlay_options, text_options, _ = request.style_overrides()
     poster_source = request.resolved_poster_source()
 
     applied = container.collection_poster_service().apply_poster(

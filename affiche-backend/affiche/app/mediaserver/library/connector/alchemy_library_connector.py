@@ -425,4 +425,5 @@ class AlchemyLibraryConnector:
             'media_container',
             'media_bitrate',
             'media_size_bytes',
+            'audience_rating',
         ]

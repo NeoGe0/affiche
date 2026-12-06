@@ -122,6 +122,7 @@ class JellyfinSynchronisationService:
                 imdb_id=fetched.imdb_id,
                 tmdb_id=fetched.tmdb_id,
                 tvdb_id=fetched.tvdb_id,
+                audience_rating=fetched.audience_rating,
                 **{field: getattr(fetched, field) for field in MEDIA_FIELDS},
             )
         ])
@@ -213,6 +214,7 @@ class JellyfinSynchronisationService:
                     imdb_id=item.imdb_id,
                     tmdb_id=item.tmdb_id,
                     tvdb_id=item.tvdb_id,
+                    audience_rating=item.audience_rating,
                     **{field: getattr(item, field) for field in MEDIA_FIELDS},
                 )
             except Exception:

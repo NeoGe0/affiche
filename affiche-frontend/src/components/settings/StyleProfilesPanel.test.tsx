@@ -7,11 +7,13 @@ import { resetPosterConfigStore } from '../../hooks/usePosterConfig';
 import { resetFontsStore } from '../../hooks/useFonts';
 import type { OverlayOptions, PosterConfig, StyleProfile, TextOptions } from '../../types';
 import { StyleProfilesPanel } from './StyleProfilesPanel';
+import { DEFAULT_BADGE_OPTIONS } from '../image/badges';
 
 const CONFIG: PosterConfig = {
   overlay_options: { border_px: 10, border_color: '#000000' } as OverlayOptions,
   text_options: { all_caps: false, font_name: 'Inter.ttf' } as TextOptions,
   generation_options: { jpeg_quality: 90 },
+  badge_options: DEFAULT_BADGE_OPTIONS,
 };
 
 const getProfiles = vi.fn();

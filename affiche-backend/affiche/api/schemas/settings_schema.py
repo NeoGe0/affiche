@@ -44,6 +44,23 @@ class TextOptionsResponse(BaseModel):
     auto_wrap: bool
     auto_wrap_threshold_ratio: float
 
+class BadgeOptionsResponse(BaseModel):
+    enabled: bool = False
+    layout: Literal["pills", "ghost", "band", "title", "tabs"] = "pills"
+    corner: Literal["left", "right"] = "left"
+    text_color: Optional[str] = None
+    text_opacity: Optional[float] = None
+    text_size: float = 1.0
+    background_color: Optional[str] = None
+    background_opacity: Optional[float] = None
+    background_size: float = 1.0
+    show_resolution: bool = True
+    show_video_codec: bool = True
+    show_audio_codec: bool = False
+    show_audio_channels: bool = True
+    show_score: bool = False
+    opacity: Optional[float] = Field(default=None, exclude=True)
+
 class GenerationOptionsResponse(BaseModel):
     jpeg_quality: int
 
@@ -51,11 +68,13 @@ class PosterConfigResponse(BaseModel):
     overlay_options: OverlayOptionsResponse
     text_options: TextOptionsResponse
     generation_options: GenerationOptionsResponse
+    badge_options: BadgeOptionsResponse = Field(default_factory=BadgeOptionsResponse)
 
 class PosterConfigUpdate(BaseModel):
     overlay_options: OverlayOptionsResponse
     text_options: TextOptionsResponse
     generation_options: GenerationOptionsResponse
+    badge_options: BadgeOptionsResponse = Field(default_factory=BadgeOptionsResponse)
 
 class AppSettingsResponse(BaseModel):
     new_library_enabled: bool

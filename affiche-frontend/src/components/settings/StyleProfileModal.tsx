@@ -6,7 +6,14 @@ import { Modal } from '../common';
 import { PosterPreview, PosterStyleControls } from '../image';
 import { useFonts, usePosterConfig } from '../../hooks';
 import { useToast } from '../../context/ToastContext';
-import type { OverlayOptions, PosterConfig, StyleProfile, TextOptions } from '../../types';
+import type {
+  BadgeOptions,
+  OverlayOptions,
+  PosterConfig,
+  StyleProfile,
+  TextOptions,
+} from '../../types';
+import { DEFAULT_BADGE_OPTIONS, resolveBadges } from '../image/badges';
 import { profileEditWarning, type LibraryStyle } from './libraryStyle';
 import samplePoster from '../../assets/sample-poster.svg';
 import sectionStyles from './SettingsSection.module.css';
@@ -25,6 +32,10 @@ function seedStyle(config: PosterConfig, profile?: StyleProfile): LibraryStyle {
   return {
     overlay: { ...config.overlay_options, ...(profile?.overlay_options as Partial<OverlayOptions>) },
     text: { ...config.text_options, ...(profile?.text_options as Partial<TextOptions>) },
+    badges: resolveBadges(
+      resolveBadges(DEFAULT_BADGE_OPTIONS, config.badge_options as unknown as Record<string, unknown>),
+      profile?.badge_options
+    ),
   };
 }
 
@@ -48,6 +59,9 @@ export function StyleProfileModal({ profile, onSaved, onClose }: StyleProfileMod
   const updateText = (changes: Partial<TextOptions>) => {
     if (style) setDraft({ ...style, text: { ...style.text, ...changes } });
   };
+  const updateBadges = (changes: Partial<BadgeOptions>) => {
+    if (style) setDraft({ ...style, badges: { ...style.badges, ...changes } });
+  };
 
   const handleSave = async () => {
     if (!style || !name.trim()) return;
@@ -57,6 +71,7 @@ export function StyleProfileModal({ profile, onSaved, onClose }: StyleProfileMod
         name: name.trim(),
         overlay_options: { ...style.overlay },
         text_options: { ...style.text },
+        badge_options: { ...style.badges },
       };
       const saved = profile
         ? await styleProfilesApi.updateProfile(profile.id, payload)
@@ -139,6 +154,7 @@ export function StyleProfileModal({ profile, onSaved, onClose }: StyleProfileMod
                 title={SAMPLE_TITLE}
                 overlayOptions={style.overlay}
                 textOptions={style.text}
+                badgeOptions={style.badges}
               />
             </div>
             <div className={styles.controlsColumn}>
@@ -147,6 +163,8 @@ export function StyleProfileModal({ profile, onSaved, onClose }: StyleProfileMod
                 textOptions={style.text}
                 onOverlayChange={updateOverlay}
                 onTextChange={updateText}
+                badgeOptions={style.badges}
+                onBadgeChange={updateBadges}
                 fonts={fonts}
               />
             </div>

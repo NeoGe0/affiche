@@ -1,4 +1,5 @@
 import type {
+  BadgeOptions,
   LibrarySettings,
   LibraryStyleStaleness,
   OverlayOptions,
@@ -6,17 +7,19 @@ import type {
   StyleProfile,
   TextOptions,
 } from '../../types';
+import { DEFAULT_BADGE_OPTIONS, resolveBadges } from '../image/badges';
 
 export interface LibraryStyle {
   overlay: OverlayOptions;
   text: TextOptions;
+  badges: BadgeOptions;
 }
 
 export type StyleMode = 'global' | 'profile' | 'custom';
 
 export function styleModeOf(settings: LibrarySettings): StyleMode {
   if (settings.style_profile_id != null) return 'profile';
-  if (settings.overlay_options || settings.text_options) return 'custom';
+  if (settings.overlay_options || settings.text_options || settings.badge_options) return 'custom';
   return 'global';
 }
 
@@ -38,6 +41,10 @@ export function resolveLibraryStyle(
   return {
     overlay: { ...config.overlay_options, ...(source.overlay_options as Partial<OverlayOptions>) },
     text: { ...config.text_options, ...(source.text_options as Partial<TextOptions>) },
+    badges: resolveBadges(
+      resolveBadges(DEFAULT_BADGE_OPTIONS, config.badge_options as unknown as Record<string, unknown>),
+      source.badge_options
+    ),
   };
 }
 
@@ -59,8 +66,8 @@ export function profileEditWarning(profile: StyleProfile): string | null {
 
 export function profileStylePatch(
   profileId: number
-): Pick<LibrarySettings, 'overlay_options' | 'text_options' | 'style_profile_id'> {
-  return { overlay_options: null, text_options: null, style_profile_id: profileId };
+): StylePatch {
+  return { overlay_options: null, text_options: null, badge_options: null, style_profile_id: profileId };
 }
 
 export function stalenessMessage(staleness: LibraryStyleStaleness | null): string | null {
@@ -69,11 +76,15 @@ export function stalenessMessage(staleness: LibraryStyleStaleness | null): strin
   return `${staleness.stale} of ${staleness.total} ${subject} generated with an earlier style.`;
 }
 
-type StylePatch = Pick<LibrarySettings, 'overlay_options' | 'text_options' | 'style_profile_id'>;
+type StylePatch = Pick<
+  LibrarySettings,
+  'overlay_options' | 'text_options' | 'badge_options' | 'style_profile_id'
+>;
 
 export const INHERIT_STYLE: StylePatch = {
   overlay_options: null,
   text_options: null,
+  badge_options: null,
   style_profile_id: null,
 };
 
@@ -81,6 +92,7 @@ export function customStylePatch(style: LibraryStyle): StylePatch {
   return {
     overlay_options: { ...style.overlay },
     text_options: { ...style.text },
+    badge_options: { ...style.badges },
     style_profile_id: null,
   };
 }

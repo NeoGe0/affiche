@@ -123,14 +123,16 @@ class ServiceContainer:
     @property
     def poster_decorator(self) -> PosterDecorationService:
         if self._poster_decorator is None:
-            overlay_options, text_options, generation_options = self.poster_config_store.get()
+            (overlay_options, text_options, generation_options,
+             badge_options) = self.poster_config_store.get()
             self._poster_decorator = PosterDecorationService(
                 options=overlay_options,
                 text_options=text_options,
                 generator=OverlayGenerator(),
                 composer=ImageComposer(auth_headers_resolver=_mediux_download_headers),
                 text_renderer=self.text_renderer,
-                jpeg_quality=generation_options.jpeg_quality
+                jpeg_quality=generation_options.jpeg_quality,
+                badge_options=badge_options
             )
         return self._poster_decorator
 

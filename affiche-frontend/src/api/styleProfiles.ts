@@ -5,12 +5,14 @@ export interface StyleProfileCreate {
   name: string;
   overlay_options?: Record<string, unknown> | null;
   text_options?: Record<string, unknown> | null;
+  badge_options?: Record<string, unknown> | null;
 }
 
 export interface StyleProfileUpdate {
   name?: string;
   overlay_options?: Record<string, unknown> | null;
   text_options?: Record<string, unknown> | null;
+  badge_options?: Record<string, unknown> | null;
 }
 
 export const styleProfilesApi = {

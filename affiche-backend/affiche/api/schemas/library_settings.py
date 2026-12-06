@@ -12,6 +12,7 @@ class LibrarySettingsResponse(BaseModel):
     provider_order: List[str]
     overlay_options: dict[str, Any] | None = None
     text_options: dict[str, Any] | None = None
+    badge_options: dict[str, Any] | None = None
     style_profile_id: int | None = None
     track_episodes: bool = False
     track_collections: bool = False
@@ -27,6 +28,7 @@ class LibrarySettingsUpdate(BaseModel):
     provider_order: List[str] | None = None
     overlay_options: dict[str, Any] | None = None
     text_options: dict[str, Any] | None = None
+    badge_options: dict[str, Any] | None = None
     style_profile_id: int | None = None
     track_episodes: bool | None = None
     track_collections: bool | None = None

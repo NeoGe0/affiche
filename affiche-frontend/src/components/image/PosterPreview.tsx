@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
-import type { OverlayOptions } from "../../types"
+import type { BadgeOptions, OverlayOptions } from "../../types"
 import type { TextOptions } from "../../types"
+import { SAMPLE_BADGE_VALUES, badgeLabels } from "./badges"
 import { drawPoster } from "./PosterRenderer"
 import styles from "./PosterPreview.module.css"
 
@@ -9,26 +10,30 @@ type Props = {
   title?: string
   overlayOptions: OverlayOptions
   textOptions?: TextOptions
+
+  badgeOptions?: BadgeOptions
 }
 
 export function PosterPreview({
   imageUrl,
   title,
   overlayOptions,
-  textOptions
+  textOptions,
+  badgeOptions
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [prevArgs, setPrevArgs] = useState({ imageUrl, title, overlayOptions, textOptions })
+  const [prevArgs, setPrevArgs] = useState({ imageUrl, title, overlayOptions, textOptions, badgeOptions })
 
   if (
     prevArgs.imageUrl !== imageUrl ||
     prevArgs.title !== title ||
     prevArgs.overlayOptions !== overlayOptions ||
-    prevArgs.textOptions !== textOptions
+    prevArgs.textOptions !== textOptions ||
+    prevArgs.badgeOptions !== badgeOptions
   ) {
-    setPrevArgs({ imageUrl, title, overlayOptions, textOptions })
+    setPrevArgs({ imageUrl, title, overlayOptions, textOptions, badgeOptions })
     setIsLoading(true)
     setError(null)
   }
@@ -40,7 +45,10 @@ export function PosterPreview({
 
     drawPoster(
       canvasRef.current,
-      { imageUrl, title, overlayOptions, textOptions },
+      {
+        imageUrl, title, overlayOptions, textOptions, badgeOptions,
+        badgeLabels: badgeOptions ? badgeLabels(badgeOptions, SAMPLE_BADGE_VALUES) : [],
+      },
       () => cancelled
     )
       .then(() => {
@@ -56,7 +64,7 @@ export function PosterPreview({
     return () => {
       cancelled = true
     }
-  }, [imageUrl, title, overlayOptions, textOptions])
+  }, [imageUrl, title, overlayOptions, textOptions, badgeOptions])
 
   return (
     <div className={styles.wrapper}>

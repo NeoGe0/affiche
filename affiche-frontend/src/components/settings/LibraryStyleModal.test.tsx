@@ -14,11 +14,13 @@ import { resetPosterConfigStore } from '../../hooks/usePosterConfig';
 import { resetFontsStore } from '../../hooks/useFonts';
 import { LibraryStyleModal } from './LibraryStyleModal';
 import { defaultLibrarySettings } from './mediaServerState';
+import { DEFAULT_BADGE_OPTIONS } from '../image/badges';
 
 const CONFIG: PosterConfig = {
   overlay_options: { border_px: 10, border_color: '#000000' } as OverlayOptions,
   text_options: { all_caps: false, font_name: 'Inter.ttf' } as TextOptions,
   generation_options: { jpeg_quality: 90 },
+  badge_options: DEFAULT_BADGE_OPTIONS,
 };
 
 const getStyleStaleness = vi.fn(async () => ({ stale: 0, total: 0 }));
@@ -91,6 +93,7 @@ describe('LibraryStyleModal', () => {
     expect(onApply).toHaveBeenCalledWith({
       overlay_options: null,
       text_options: null,
+      badge_options: null,
       style_profile_id: null,
     });
   });
@@ -124,6 +127,7 @@ describe('LibraryStyleModal', () => {
     expect(onApply).toHaveBeenCalledWith({
       overlay_options: null,
       text_options: null,
+      badge_options: null,
       style_profile_id: 3,
     });
   });
@@ -170,6 +174,7 @@ describe('LibraryStyleModal', () => {
     expect(onApply).toHaveBeenCalledWith({
       overlay_options: CONFIG.overlay_options,
       text_options: CONFIG.text_options,
+      badge_options: DEFAULT_BADGE_OPTIONS,
       style_profile_id: null,
     });
   });

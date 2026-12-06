@@ -8,7 +8,7 @@ from affiche.app.mediaserver.library.settings.library_settings_repository import
 from affiche.app.mediaserver.library.settings.model.library_settings import LibrarySettings
 from affiche.config.app_settings_store import AppSettingsStore
 
-NULLABLE_FIELDS = frozenset({"overlay_options", "text_options", "style_profile_id"})
+NULLABLE_FIELDS = frozenset({"overlay_options", "text_options", "badge_options", "style_profile_id"})
 
 class LibrarySettingsService:
 

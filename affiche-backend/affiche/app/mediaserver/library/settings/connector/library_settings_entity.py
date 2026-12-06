@@ -22,6 +22,7 @@ class LibrarySettingsEntity(Base):
     )
     overlay_options: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     text_options: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    badge_options: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     style_profile_id: Mapped[int | None] = mapped_column(
         Integer,
         ForeignKey("style_profile.id", ondelete="SET NULL"),

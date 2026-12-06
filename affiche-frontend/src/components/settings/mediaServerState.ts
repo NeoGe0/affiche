@@ -104,6 +104,7 @@ export function toLibrarySettingsUpdate(settings: LibrarySettings): LibrarySetti
 
     overlay_options: settings.overlay_options ?? null,
     text_options: settings.text_options ?? null,
+    badge_options: settings.badge_options ?? null,
     style_profile_id: settings.style_profile_id ?? null,
   };
 }

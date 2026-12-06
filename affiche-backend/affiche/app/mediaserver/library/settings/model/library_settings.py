@@ -19,6 +19,7 @@ class LibrarySettings(BaseModel):
     provider_order: list[str] = DEFAULT_PROVIDER_ORDER
     overlay_options: dict[str, Any] | None = None
     text_options: dict[str, Any] | None = None
+    badge_options: dict[str, Any] | None = None
     style_profile_id: int | None = None
     track_episodes: bool = False
     track_collections: bool = False
