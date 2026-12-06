@@ -15,5 +15,6 @@ class StyleProfileEntity(Base):
     name: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
     overlay_options: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     text_options: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    badge_options: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow, onupdate=_utcnow)

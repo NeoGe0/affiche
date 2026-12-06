@@ -332,6 +332,7 @@ def _library_settings_response(settings, enabled: bool) -> LibrarySettingsRespon
         provider_order=settings.provider_order,
         overlay_options=settings.overlay_options,
         text_options=settings.text_options,
+        badge_options=settings.badge_options,
         style_profile_id=settings.style_profile_id,
         track_episodes=settings.track_episodes,
         track_collections=settings.track_collections,
@@ -524,11 +525,12 @@ def apply_item_poster(media_server_id: int,
                             item_id: int,
                             request: ApplyPosterRequest,
                             service: LibraryPosterService = Depends(get_poster_sync_service)):
-    overlay_options, text_options = request.style_overrides()
+    overlay_options, text_options, badge_options = request.style_overrides()
     poster_source = request.resolved_poster_source()
     service.apply_poster(media_server_id, library_id, item_id, poster_source,
                          jpeg_quality=request.jpeg_quality, title=request.title,
                          overlay_options=overlay_options, text_options=text_options,
+                         badge_options=badge_options,
                          upload=request.upload)
 
 @router.get("/{library_id}/items/{item_id}", response_model=LibraryItemResponse)
@@ -692,7 +694,7 @@ def apply_season_poster(media_server_id: int,
                               season_number: int,
                               request: ApplyPosterRequest,
                               service: LibraryPosterService = Depends(get_poster_sync_service)):
-    overlay_options, text_options = request.style_overrides()
+    overlay_options, text_options, _ = request.style_overrides()
     poster_source = request.resolved_poster_source()
     service.apply_poster(media_server_id, library_id, item_id, poster_source, season_number,
                          jpeg_quality=request.jpeg_quality, title=request.title,

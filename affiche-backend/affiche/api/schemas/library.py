@@ -5,10 +5,11 @@ from typing import Dict, Optional, List, Tuple
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from affiche.api.schemas.settings_schema import OverlayOptionsResponse, TextOptionsResponse
+from affiche.api.schemas.settings_schema import (BadgeOptionsResponse, OverlayOptionsResponse,
+                                                 TextOptionsResponse)
 from affiche.app.filestore.filestore import FileStoreService
 from affiche.app.image import custom_poster
-from affiche.app.image.model import OverlayOptions, TextOptions
+from affiche.app.image.model import BadgeOptions, OverlayOptions, TextOptions
 from affiche.app.mediaserver.library.model import ItemStatusFilter, LibraryItemSearch, SortDir
 from affiche.app.mediaserver.library.service.item_rename_service import MAX_TITLE_LENGTH
 
@@ -83,6 +84,7 @@ class LibraryItemResponse(BaseModel):
     media_container: Optional[str] = None
     media_bitrate: Optional[int] = None
     media_size_bytes: Optional[int] = None
+    audience_rating: Optional[float] = None
     deleted_at: Optional[datetime] = None
 
     class Config:
@@ -295,14 +297,17 @@ class ApplyPosterRequest(BaseModel):
     upload: Optional[bool] = None
     overlay_options: Optional[OverlayOptionsResponse] = None
     text_options: Optional[TextOptionsResponse] = None
+    badge_options: Optional[BadgeOptionsResponse] = None
 
-    def style_overrides(self) -> Tuple[Optional[OverlayOptions], Optional[TextOptions]]:
+    def style_overrides(self) -> Tuple[Optional[OverlayOptions], Optional[TextOptions],
+                                       Optional[BadgeOptions]]:
         try:
             overlay = OverlayOptions(**self.overlay_options.model_dump()) if self.overlay_options else None
             text = TextOptions(**self.text_options.model_dump()) if self.text_options else None
+            badges = BadgeOptions(**self.badge_options.model_dump()) if self.badge_options else None
         except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e))
-        return overlay, text
+        return overlay, text, badges
 
     def resolved_poster_source(self) -> str:
         try:

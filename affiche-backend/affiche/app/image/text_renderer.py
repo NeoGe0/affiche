@@ -14,6 +14,8 @@ DEFAULT_FONT = "Quintessential-Regular.ttf"
 
 BLANK_LINE_RATIO = 0.5
 
+TextBox = Tuple[int, int, int, int]
+
 class TextRenderer:
 
     def __init__(self, font_dirs: Optional[List[Path]] = None):
@@ -248,8 +250,16 @@ class TextRenderer:
             text: str,
             options: TextOptions
     ) -> Image.Image:
+        return self.render_text_boxed(image, text, options)[0]
+
+    def render_text_boxed(
+            self,
+            image: Image.Image,
+            text: str,
+            options: TextOptions
+    ) -> Tuple[Image.Image, Optional[TextBox]]:
         if not text or not text.strip():
-            return image
+            return image, None
 
         img_width, img_height = image.size
 
@@ -322,4 +332,5 @@ class TextRenderer:
 
             current_y += line_height + line_spacing
 
-        return Image.alpha_composite(image, text_layer)
+        box = (x, y, x + text_width, y + text_height)
+        return Image.alpha_composite(image, text_layer), box

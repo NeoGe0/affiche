@@ -13,7 +13,7 @@ from affiche.app.mediaserver.service.media_server_poster_service import (
 )
 
 def _settings(**columns) -> MagicMock:
-    return MagicMock(style_profile_id=None, **columns)
+    return MagicMock(**{"style_profile_id": None, "badge_options": None, **columns})
 
 def _service_with_settings(settings, monkeypatch) -> LibraryPosterService:
     monkeypatch.setattr(style_module, "LibrarySettingsService",

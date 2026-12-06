@@ -124,3 +124,32 @@ def test_media_fields_persist_and_refresh_on_reupsert(db, library_id):
     assert refreshed.media_height == 2160
     assert refreshed.video_codec == "hevc"
     assert refreshed.media_size_bytes == 25_000_000_000
+
+def test_jellyfin_reads_the_community_rating_for_a_show_as_well_as_a_movie():
+    service = JellyfinService('http://x', 't')
+
+    movie = service._extract_item_metadata({'Id': '1', 'Type': 'Movie', 'CommunityRating': 7.8}, 'lib')
+    show = service._extract_item_metadata({'Id': '2', 'Type': 'Series', 'CommunityRating': 8.6}, 'lib')
+    unrated = service._extract_item_metadata({'Id': '3', 'Type': 'Movie'}, 'lib')
+
+    assert movie['audience_rating'] == 7.8
+    assert show['audience_rating'] == 8.6
+    assert unrated['audience_rating'] is None
+
+def test_plex_reads_the_audience_rating_and_not_the_critic_one():
+    item = SimpleNamespace(ratingKey=1, title='M', type='movie', year=2000, guids=[],
+                           rating=6.1, audienceRating=8.4)
+
+    metadata = PlexService('http://x', 't')._extract_item_metadata(item)
+
+    assert metadata['audience_rating'] == 8.4
+
+def test_the_audience_rating_persists_and_refreshes_on_reupsert(db, library_id):
+    connector = AlchemyLibraryConnector(db)
+    item = dict(library_id=library_id, external_id="m1", title="M", type="movie")
+
+    connector.create_or_update_items_batch([LibraryItem(**item, audience_rating=7.2)])
+    assert connector.find_items(LibraryItemSearch(library_id=library_id))[0].audience_rating == 7.2
+
+    connector.create_or_update_items_batch([LibraryItem(**item, audience_rating=7.9)])
+    assert connector.find_items(LibraryItemSearch(library_id=library_id))[0].audience_rating == 7.9

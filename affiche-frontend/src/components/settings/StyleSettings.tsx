@@ -8,7 +8,13 @@ import { PosterPreview, PosterStyleControls, fontBaseName } from '../image';
 import { ConfirmModal } from '../common';
 import { PreviewSubjectModal } from './PreviewSubjectModal';
 import { StyleProfilesPanel } from './StyleProfilesPanel';
-import type { OverlayOptions, TextOptions, GenerationOptions, PosterConfig } from '../../types';
+import type {
+  BadgeOptions,
+  OverlayOptions,
+  TextOptions,
+  GenerationOptions,
+  PosterConfig,
+} from '../../types';
 import { TEXTLESS } from '../../constants/languages';
 import samplePoster from '../../assets/sample-poster.svg';
 import sectionStyles from './SettingsSection.module.css';
@@ -30,6 +36,7 @@ export function StyleSettings() {
   const [overlay, setOverlay] = useState<OverlayOptions | null>(null);
   const [text, setText] = useState<TextOptions | null>(null);
   const [gen, setGen] = useState<GenerationOptions | null>(null);
+  const [badges, setBadges] = useState<BadgeOptions | null>(null);
   const [saved, setSaved] = useState<PosterConfig | null>(null);
   const [userFonts, setUserFonts] = useState<string[]>([]);
 
@@ -52,6 +59,7 @@ export function StyleSettings() {
       setOverlay(cfg.overlay_options);
       setText(cfg.text_options);
       setGen(cfg.generation_options);
+      setBadges(cfg.badge_options);
       setSaved(cfg);
     } catch (err) {
       setLoadFailed(true);
@@ -87,6 +95,10 @@ export function StyleSettings() {
     setText((prev) => (prev ? { ...prev, ...changes } : prev));
     setSavedMsg(false);
   };
+  const updateBadges = (changes: Partial<BadgeOptions>) => {
+    setBadges((prev) => (prev ? { ...prev, ...changes } : prev));
+    setSavedMsg(false);
+  };
   const updateGen = (changes: Partial<GenerationOptions>) => {
     setGen((prev) => (prev ? { ...prev, ...changes } : prev));
     setSavedMsg(false);
@@ -99,6 +111,7 @@ export function StyleSettings() {
       const updated = await settingsApi.updatePosterConfig({
         overlay_options: saved.overlay_options,
         text_options: { ...saved.text_options, font_name: name },
+        badge_options: saved.badge_options,
         generation_options: saved.generation_options,
       });
       setSaved(updated);
@@ -151,17 +164,19 @@ export function StyleSettings() {
   };
 
   const handleSave = async () => {
-    if (!overlay || !text || !gen) return;
+    if (!overlay || !text || !gen || !badges) return;
     setIsSaving(true);
     try {
       const updated = await settingsApi.updatePosterConfig({
         overlay_options: overlay,
         text_options: text,
         generation_options: gen,
+        badge_options: badges,
       });
       setOverlay(updated.overlay_options);
       setText(updated.text_options);
       setGen(updated.generation_options);
+      setBadges(updated.badge_options);
       setSaved(updated);
       invalidatePosterConfig();
       setSavedMsg(true);
@@ -179,6 +194,7 @@ export function StyleSettings() {
       setOverlay(saved.overlay_options);
       setText(saved.text_options);
       setGen(saved.generation_options);
+      setBadges(saved.badge_options);
       setSavedMsg(false);
     }
   };
@@ -186,7 +202,8 @@ export function StyleSettings() {
   const hasUnsavedEdits = !!saved && (
     JSON.stringify(saved.overlay_options) !== JSON.stringify(overlay) ||
     JSON.stringify(saved.text_options) !== JSON.stringify(text) ||
-    JSON.stringify(saved.generation_options) !== JSON.stringify(gen)
+    JSON.stringify(saved.generation_options) !== JSON.stringify(gen) ||
+    JSON.stringify(saved.badge_options) !== JSON.stringify(badges)
   );
 
   const unsavedGuard = useUnsavedChangesGuard(hasUnsavedEdits, (from, to) =>
@@ -218,7 +235,7 @@ export function StyleSettings() {
     );
   }
 
-  if (!overlay || !text || !gen) {
+  if (!overlay || !text || !gen || !badges) {
     return (
       <section className={sectionStyles.section}>
         <h2 className={sectionStyles.sectionTitle}>Style options</h2>
@@ -319,7 +336,8 @@ export function StyleSettings() {
     !saved ||
     JSON.stringify(saved.overlay_options) !== JSON.stringify(overlay) ||
     JSON.stringify(saved.text_options) !== JSON.stringify(text) ||
-    JSON.stringify(saved.generation_options) !== JSON.stringify(gen);
+    JSON.stringify(saved.generation_options) !== JSON.stringify(gen) ||
+    JSON.stringify(saved.badge_options) !== JSON.stringify(badges);
 
   return (
     <section className={sectionStyles.section}>
@@ -344,6 +362,7 @@ export function StyleSettings() {
               title={preview.subject?.title ?? SAMPLE_TITLE}
               overlayOptions={overlay}
               textOptions={text}
+              badgeOptions={badges}
             />
           </div>
 
@@ -377,6 +396,8 @@ export function StyleSettings() {
             jpegQuality={gen.jpeg_quality}
             onOverlayChange={updateOverlay}
             onTextChange={updateText}
+            badgeOptions={badges}
+            onBadgeChange={updateBadges}
             onQualityChange={(jpeg_quality) => updateGen({ jpeg_quality })}
             fonts={fonts}
           />

@@ -2,7 +2,8 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { fireEvent } from '@testing-library/dom';
 
-import type { OverlayOptions, TextOptions } from '../../types';
+import type { BadgeOptions, OverlayOptions, TextOptions } from '../../types';
+import { DEFAULT_BADGE_OPTIONS, LAYOUT_LOOKS } from './badges';
 import { PosterStyleControls } from './PosterStyleControls';
 
 const capsOnly = vi.hoisted(() => ({ value: false }));
@@ -204,5 +205,97 @@ describe('PosterStyleControls effects', () => {
     expect(screen.getByLabelText('Vignette color')).toBeDisabled();
     expect(screen.getByLabelText('Glow color')).toBeEnabled();
     expect(screen.getByLabelText('Grain size')).toBeDisabled();
+  });
+});
+
+function renderBadgeControls(badges?: Partial<BadgeOptions>) {
+  const onBadgeChange = vi.fn();
+  render(
+    <PosterStyleControls
+      overlayOptions={{ border_enabled: true } as OverlayOptions}
+      textOptions={TEXT}
+      onOverlayChange={vi.fn()}
+      onTextChange={vi.fn()}
+      badgeOptions={badges ? { ...DEFAULT_BADGE_OPTIONS, ...badges } : undefined}
+      onBadgeChange={badges ? onBadgeChange : undefined}
+      fonts={['Inter.ttf']}
+    />
+  );
+  return onBadgeChange;
+}
+
+describe('PosterStyleControls badges', () => {
+  it('has no Badges group where the caller passes no badge options', () => {
+    renderBadgeControls();
+
+    expect(screen.queryByRole('group', { name: 'Badges' })).not.toBeInTheDocument();
+  });
+
+  it('shows only the switch while badges are off, and turns them on with it', () => {
+    const onBadgeChange = renderBadgeControls({ enabled: false });
+
+    expect(screen.queryByLabelText('Layout')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Show media quality badges'));
+
+    expect(onBadgeChange).toHaveBeenCalledWith({ enabled: true });
+  });
+
+  it('patches each badge by the key the renderers read', () => {
+    const onBadgeChange = renderBadgeControls({ enabled: true });
+
+    fireEvent.click(screen.getByLabelText('Resolution'));
+    fireEvent.click(screen.getByLabelText('Video format'));
+    fireEvent.click(screen.getByLabelText('Audio format'));
+    fireEvent.click(screen.getByLabelText('Audio channels'));
+    fireEvent.click(screen.getByLabelText('Audience score'));
+
+    expect(onBadgeChange).toHaveBeenCalledWith({ show_resolution: false });
+    expect(onBadgeChange).toHaveBeenCalledWith({ show_video_codec: false });
+    expect(onBadgeChange).toHaveBeenCalledWith({ show_audio_codec: true });
+    expect(onBadgeChange).toHaveBeenCalledWith({ show_audio_channels: false });
+    expect(onBadgeChange).toHaveBeenCalledWith({ show_score: true });
+  });
+
+  it('sends opacities and sizes as ratios, colours as hex, and the side as left or right', () => {
+    const onBadgeChange = renderBadgeControls({ enabled: true });
+
+    fireEvent.change(screen.getByLabelText('Text opacity'), { target: { value: '20' } });
+    fireEvent.change(screen.getByLabelText('Text size'), { target: { value: '150' } });
+    fireEvent.change(screen.getByLabelText('Background opacity'), { target: { value: '40' } });
+    fireEvent.change(screen.getByLabelText('Background size'), { target: { value: '200' } });
+    fireEvent.change(screen.getByLabelText('Text color'), { target: { value: '#ffcc00' } });
+    fireEvent.change(screen.getByLabelText('Background color'), { target: { value: '#112233' } });
+    fireEvent.change(screen.getByLabelText('Side'), { target: { value: 'right' } });
+
+    expect(onBadgeChange).toHaveBeenCalledWith({ text_opacity: 0.2 });
+    expect(onBadgeChange).toHaveBeenCalledWith({ text_size: 1.5 });
+    expect(onBadgeChange).toHaveBeenCalledWith({ background_opacity: 0.4 });
+    expect(onBadgeChange).toHaveBeenCalledWith({ background_size: 2 });
+    expect(onBadgeChange).toHaveBeenCalledWith({ text_color: '#ffcc00' });
+    expect(onBadgeChange).toHaveBeenCalledWith({ background_color: '#112233' });
+    expect(onBadgeChange).toHaveBeenCalledWith({ corner: 'right' });
+  });
+
+  it("switches to a layout with that layout's own look", () => {
+    const onBadgeChange = renderBadgeControls({ enabled: true });
+
+    fireEvent.change(screen.getByLabelText('Layout'), { target: { value: 'ghost' } });
+
+    expect(onBadgeChange).toHaveBeenCalledWith({ layout: 'ghost', ...LAYOUT_LOOKS.ghost });
+  });
+
+  it('holds the background back for the line under the title, which has none', () => {
+    renderBadgeControls({ enabled: true, layout: 'title' });
+
+    expect(screen.getByLabelText('Background color')).toBeDisabled();
+    expect(screen.getByLabelText('Background opacity')).toBeDisabled();
+    expect(screen.getByLabelText('Background size')).toBeDisabled();
+    expect(screen.getByLabelText('Text color')).toBeEnabled();
+  });
+
+  it('holds the side back for a layout that spans the poster', () => {
+    renderBadgeControls({ enabled: true, layout: 'band' });
+
+    expect(screen.getByLabelText('Side')).toBeDisabled();
   });
 });

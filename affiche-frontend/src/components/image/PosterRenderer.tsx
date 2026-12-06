@@ -1,5 +1,6 @@
-import type { OverlayOptions } from "../../types"
+import type { BadgeOptions, OverlayOptions } from "../../types"
 import type { TextOptions } from "../../types"
+import { BADGE_FONT, drawBadges } from "./BadgeRenderer"
 import { drawOverlay } from "./OverlayRenderer"
 import { drawText } from "./TextRenderer"
 import { fontBaseName } from "./fontName"
@@ -10,6 +11,9 @@ type Args = {
   title?: string
   overlayOptions: OverlayOptions
   textOptions?: TextOptions
+  badgeOptions?: BadgeOptions
+
+  badgeLabels?: string[]
 }
 
 function getProxiedUrl(url: string): string {
@@ -26,7 +30,7 @@ function getProxiedUrl(url: string): string {
 
 export async function drawPoster(
   canvas: HTMLCanvasElement,
-  { imageUrl, title, overlayOptions, textOptions }: Args,
+  { imageUrl, title, overlayOptions, textOptions, badgeOptions, badgeLabels = [] }: Args,
   isStale: () => boolean = () => false
 ) {
 
@@ -41,6 +45,13 @@ export async function drawPoster(
     } catch {}
   }
 
+  const showsBadges = !!badgeOptions?.enabled && badgeLabels.length > 0
+  if (showsBadges) {
+    try {
+      await document.fonts.load(`64px "${fontBaseName(BADGE_FONT)}"`)
+    } catch {}
+  }
+
   if (isStale()) return
 
   const ctx = canvas.getContext("2d")!
@@ -49,7 +60,12 @@ export async function drawPoster(
 
   drawOverlay(ctx, overlayOptions)
 
+  let titleBottom: number | null = null
   if (title && textOptions?.enabled) {
-    drawText(ctx, title, textOptions)
+    titleBottom = drawText(ctx, title, textOptions)
+  }
+
+  if (showsBadges && badgeOptions) {
+    drawBadges(ctx, badgeLabels, badgeOptions, titleBottom)
   }
 }

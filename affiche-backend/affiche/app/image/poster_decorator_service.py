@@ -6,7 +6,9 @@ from typing import Optional, Union
 
 from PIL import Image
 
+from affiche.app.image.badge_renderer import BadgeRenderer
 from affiche.app.image.image_composer import ImageComposer
+from affiche.app.image.model.badge_options import BadgeOptions, BadgeValues
 from affiche.app.image.model.overlay_options import OverlayOptions
 from affiche.app.image.model.text_options import TextOptions
 from affiche.app.image.overlay_generator import OverlayGenerator
@@ -22,13 +24,17 @@ class PosterDecorationService:
                  generator: OverlayGenerator,
                  composer: ImageComposer,
                  text_renderer: TextRenderer,
-                 jpeg_quality: int = 90):
+                 jpeg_quality: int = 90,
+                 badge_options: Optional[BadgeOptions] = None,
+                 badge_renderer: Optional[BadgeRenderer] = None):
         self._generator = generator
         self._composer = composer
         self._text_renderer = text_renderer
         self._options = options
         self._text_options = text_options
         self._jpeg_quality = jpeg_quality
+        self._badge_options = badge_options or BadgeOptions()
+        self._badge_renderer = badge_renderer or BadgeRenderer()
         self._overlay_cache: "OrderedDict[str, Image.Image]" = OrderedDict()
         self._overlay_lock = Lock()
 
@@ -52,7 +58,8 @@ class PosterDecorationService:
             self,
             overlay_options: Optional[OverlayOptions] = None,
             text_options: Optional[TextOptions] = None,
-            apply_style: bool = True
+            apply_style: bool = True,
+            badge_options: Optional[BadgeOptions] = None
     ) -> str:
         if not apply_style:
             return self.UNSTYLED_FINGERPRINT
@@ -62,8 +69,12 @@ class PosterDecorationService:
         payload = "\n".join([
             effective_overlay.model_dump_json(),
             effective_text.model_dump_json() if effective_text else "",
-        ])
+        ] + self._badge_fingerprint(badge_options))
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    def _badge_fingerprint(self, badge_options: Optional[BadgeOptions]) -> list:
+        effective = badge_options if badge_options is not None else self._badge_options
+        return [effective.model_dump_json()] if effective.enabled else []
 
     def decorate_poster(
             self,
@@ -73,7 +84,9 @@ class PosterDecorationService:
             jpeg_quality: Optional[int] = None,
             overlay_options: Optional[OverlayOptions] = None,
             text_options: Optional[TextOptions] = None,
-            apply_style: bool = True
+            apply_style: bool = True,
+            badge_options: Optional[BadgeOptions] = None,
+            badge_values: Optional[BadgeValues] = None
     ) -> bytes:
         if not apply_style:
             overlay = None
@@ -84,8 +97,14 @@ class PosterDecorationService:
         result = self._composer.apply_overlay_to_image(image_url, overlay)
 
         effective_text = text_options if text_options is not None else self._text_options
+        title_box = None
         if apply_style and effective_text and effective_text.enabled and title:
-            result = self._text_renderer.render_text(result, title, effective_text)
+            result, title_box = self._text_renderer.render_text_boxed(result, title, effective_text)
+
+        effective_badges = badge_options if badge_options is not None else self._badge_options
+        if apply_style and effective_badges.enabled:
+            result = self._badge_renderer.render(
+                result, effective_badges.labels(badge_values), effective_badges, title_box)
 
         if output_format.upper() == "JPEG" and result.mode == "RGBA":
             background = Image.new("RGB", result.size, (0, 0, 0))

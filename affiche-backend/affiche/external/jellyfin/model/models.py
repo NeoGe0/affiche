@@ -30,6 +30,7 @@ class JellyfinLibraryItem(BaseModel):
     tmdb_id: Optional[str] = None
     tvdb_id: Optional[str] = None
     poster_url: Optional[str] = None
+    audience_rating: Optional[float] = None
 
     media_resolution: Optional[str] = None
     media_width: Optional[int] = None

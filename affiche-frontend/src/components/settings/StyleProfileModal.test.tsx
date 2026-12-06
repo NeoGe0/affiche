@@ -7,11 +7,13 @@ import { ToastProvider } from '../../context/ToastContext';
 import { resetPosterConfigStore } from '../../hooks/usePosterConfig';
 import { resetFontsStore } from '../../hooks/useFonts';
 import { StyleProfileModal } from './StyleProfileModal';
+import { DEFAULT_BADGE_OPTIONS } from '../image/badges';
 
 const CONFIG: PosterConfig = {
   overlay_options: { border_px: 10, border_color: '#000000' } as OverlayOptions,
   text_options: { all_caps: false, font_name: 'Inter.ttf' } as TextOptions,
   generation_options: { jpeg_quality: 90 },
+  badge_options: DEFAULT_BADGE_OPTIONS,
 };
 
 const createProfile = vi.fn();
@@ -74,6 +76,7 @@ describe('StyleProfileModal', () => {
         name: 'Anime',
         overlay_options: CONFIG.overlay_options,
         text_options: CONFIG.text_options,
+        badge_options: DEFAULT_BADGE_OPTIONS,
       })
     );
     expect(onSaved).toHaveBeenCalledWith(created);
@@ -108,6 +111,7 @@ describe('StyleProfileModal', () => {
         name: 'Kids Bright',
         overlay_options: CONFIG.overlay_options,
         text_options: CONFIG.text_options,
+        badge_options: DEFAULT_BADGE_OPTIONS,
       })
     );
     expect(createProfile).not.toHaveBeenCalled();

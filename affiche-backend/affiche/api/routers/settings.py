@@ -9,12 +9,13 @@ from affiche.api.schemas.settings_schema import (
     PosterConfigUpdate,
     OverlayOptionsResponse,
     TextOptionsResponse,
+    BadgeOptionsResponse,
     GenerationOptionsResponse,
     AppSettingsResponse,
     AppSettingsUpdate,
     AppSettingsInfo,
 )
-from affiche.app.image.model import OverlayOptions, TextOptions, GenerationOptions
+from affiche.app.image.model import BadgeOptions, OverlayOptions, TextOptions, GenerationOptions
 from affiche.config.app_settings_store import AppSettingsStore
 from affiche.config.database import database_ok
 from affiche.config.dependencies import (
@@ -33,17 +34,18 @@ logger = logging.getLogger(__name__)
 APP_VERSION = __version__
 
 def _poster_config_response(overlay: OverlayOptions, text: TextOptions,
-                            generation: GenerationOptions) -> PosterConfigResponse:
+                            generation: GenerationOptions,
+                            badges: BadgeOptions) -> PosterConfigResponse:
     return PosterConfigResponse(
         overlay_options=OverlayOptionsResponse(**overlay.model_dump()),
         text_options=TextOptionsResponse(**text.model_dump()),
         generation_options=GenerationOptionsResponse(**generation.model_dump()),
+        badge_options=BadgeOptionsResponse(**badges.model_dump()),
     )
 
 @router.get("/poster-config", response_model=PosterConfigResponse)
 def get_poster_config(store: PosterConfigStore = Depends(get_poster_config_store)):
-    overlay, text, generation = store.get()
-    return _poster_config_response(overlay, text, generation)
+    return _poster_config_response(*store.get())
 
 @router.put("/poster-config", response_model=PosterConfigResponse, dependencies=[Depends(require_admin)])
 def update_poster_config(update: PosterConfigUpdate,
@@ -52,13 +54,14 @@ def update_poster_config(update: PosterConfigUpdate,
         overlay = OverlayOptions(**update.overlay_options.model_dump())
         text = TextOptions(**update.text_options.model_dump())
         generation = GenerationOptions(**update.generation_options.model_dump())
+        badges = BadgeOptions(**update.badge_options.model_dump())
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    store.save(overlay, text, generation)
+    store.save(overlay, text, generation, badges)
     reset_poster_decorator()
 
-    return _poster_config_response(overlay, text, generation)
+    return _poster_config_response(overlay, text, generation, badges)
 
 @router.get("/", response_model=AppSettingsResponse)
 def get_app_settings(store: AppSettingsStore = Depends(get_app_settings_store)):

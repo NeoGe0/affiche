@@ -406,6 +406,7 @@ class JellyfinService(MediaServerConnector):
             'tmdb_id': provider_ids.get('Tmdb'),
             'tvdb_id': provider_ids.get('Tvdb'),
             'poster_url': self._get_poster_url(item.get('Id')),
+            'audience_rating': item.get('CommunityRating'),
             **self._extract_media_info(item),
         }
 

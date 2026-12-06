@@ -12,11 +12,13 @@ import {
   styleModeOf,
 } from './libraryStyle';
 import { defaultLibrarySettings } from './mediaServerState';
+import { DEFAULT_BADGE_OPTIONS, LAYOUT_LOOKS } from '../image/badges';
 
 const GLOBAL: PosterConfig = {
   overlay_options: { border_px: 10, border_color: '#000000' } as OverlayOptions,
   text_options: { all_caps: false, font_name: 'Inter.ttf' } as TextOptions,
   generation_options: { jpeg_quality: 90 },
+  badge_options: DEFAULT_BADGE_OPTIONS,
 };
 
 const settings = (patch: Partial<LibrarySettings> = {}): LibrarySettings => ({
@@ -116,6 +118,7 @@ describe('profileStylePatch', () => {
     expect(profileStylePatch(3)).toEqual({
       overlay_options: null,
       text_options: null,
+      badge_options: null,
       style_profile_id: 3,
     });
   });
@@ -167,6 +170,7 @@ describe('style patches', () => {
     expect(INHERIT_STYLE).toEqual({
       overlay_options: null,
       text_options: null,
+      badge_options: null,
       style_profile_id: null,
     });
   });
@@ -175,6 +179,20 @@ describe('style patches', () => {
     const patch = customStylePatch(resolveLibraryStyle(settings(), GLOBAL));
 
     expect(patch.style_profile_id).toBeNull();
+  });
+
+  it('a library with only its own badges counts as customised', () => {
+    expect(styleModeOf(settings({ badge_options: { enabled: true } }))).toBe('custom');
+  });
+
+  it('resolves badges over the global ones, and carries them into the custom patch', () => {
+    const style = resolveLibraryStyle(
+      settings({ badge_options: { enabled: true, layout: 'band' } }), GLOBAL);
+
+    expect(style.badges).toEqual({
+      ...DEFAULT_BADGE_OPTIONS, enabled: true, layout: 'band', ...LAYOUT_LOOKS.band,
+    });
+    expect(customStylePatch(style).badge_options).toEqual(style.badges);
   });
 
   it('customStylePatch copies the style rather than aliasing it', () => {

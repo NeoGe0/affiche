@@ -19,6 +19,7 @@ def _response(profile: StyleProfile, library_count: int) -> StyleProfileResponse
         name=profile.name,
         overlay_options=profile.overlay_options,
         text_options=profile.text_options,
+        badge_options=profile.badge_options,
         library_count=library_count,
         created_at=profile.created_at,
         updated_at=profile.updated_at,
@@ -41,6 +42,7 @@ def create_style_profile(
         name=request.name,
         overlay_options=request.overlay_options,
         text_options=request.text_options,
+        badge_options=request.badge_options,
     )
     return _response(profile, 0)
 

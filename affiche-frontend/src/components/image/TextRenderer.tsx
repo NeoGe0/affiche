@@ -173,8 +173,8 @@ export function drawText(
   ctx: CanvasRenderingContext2D,
   text: string,
   o: TextOptions
-) {
-  if (!text.trim()) return
+): number | null {
+  if (!text.trim()) return null
 
   let displayText = text.trim()
   if (o.all_caps) displayText = displayText.toUpperCase()
@@ -225,4 +225,6 @@ export function drawText(
 
     cursorY += lineHeight + lineSpacing
   }
+
+  return cursorY - lineSpacing
 }

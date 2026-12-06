@@ -9,6 +9,8 @@ from affiche.app.asynch.async_task_service import report_task_progress
 from affiche.app.events import event_manager
 from affiche.app.filestore.filestore import FileStoreService, poster_digest
 from affiche.app.image.model.overlay_options import OverlayOptions
+from affiche.app.image.badge_labels import badge_values
+from affiche.app.image.model.badge_options import BadgeOptions
 from affiche.app.image.model.text_options import TextOptions
 from affiche.app.image.poster_decorator_service import PosterDecorationService
 from affiche.app.mediaserver.library.model import Library, LibrarySearch
@@ -142,6 +144,7 @@ class LibraryPosterService:
                                                  upload_enabled,
                                                  overlay_options=style.overlay_options,
                                                  text_options=style.text_options,
+                                                 badge_options=style.badge_options,
                                                  apply_style=poster.styled, provider=poster.provider):
                     self._mark_item_failed(repo, item, "Poster generation failed")
                     return
@@ -245,7 +248,8 @@ class LibraryPosterService:
                      title: Optional[str] = None,
                      overlay_options: Optional[OverlayOptions] = None,
                      text_options: Optional[TextOptions] = None,
-                     upload: Optional[bool] = None) -> bool:
+                     upload: Optional[bool] = None,
+                     badge_options: Optional[BadgeOptions] = None) -> bool:
         with library_session(self._session_factory) as (repo, session):
             item = repo.get_library_item(library_id, item_id)
 
@@ -255,6 +259,7 @@ class LibraryPosterService:
             style = self._get_library_style(session, library_id)
             overlay_options = overlay_options if overlay_options is not None else style.overlay_options
             text_options = text_options if text_options is not None else style.text_options
+            badge_options = badge_options if badge_options is not None else style.badge_options
 
             if season_number is not None:
                 season_service = LibrarySeasonService(session)
@@ -266,7 +271,8 @@ class LibraryPosterService:
                 return self._process_item_poster(repo, session, item, poster_url, connector,
                                                  upload_enabled,
                                                  jpeg_quality=jpeg_quality, title=title,
-                                                 overlay_options=overlay_options, text_options=text_options)
+                                                 overlay_options=overlay_options, text_options=text_options,
+                                                 badge_options=badge_options)
 
     def upload_item_poster(self,
                            media_server_id: int,
@@ -427,6 +433,7 @@ class LibraryPosterService:
                                                  upload,
                                                  overlay_options=style.overlay_options,
                                                  text_options=style.text_options,
+                                                 badge_options=style.badge_options,
                                                  apply_style=poster.styled, provider=poster.provider):
                     self._mark_item_failed(repo, item, "Poster generation failed")
                     return False
@@ -480,10 +487,11 @@ class LibraryPosterService:
                              overlay_options: Optional[OverlayOptions] = None,
                              text_options: Optional[TextOptions] = None,
                              apply_style: bool = True,
-                             provider: str = MANUAL_PROVIDER) -> bool:
+                             provider: str = MANUAL_PROVIDER,
+                             badge_options: Optional[BadgeOptions] = None) -> bool:
         stored = self._save_item_poster(item, poster_url, jpeg_quality=jpeg_quality, title=title,
                                         overlay_options=overlay_options, text_options=text_options,
-                                        apply_style=apply_style)
+                                        apply_style=apply_style, badge_options=badge_options)
         if not stored:
             return False
 
@@ -492,7 +500,8 @@ class LibraryPosterService:
         item.processed = True
         item.poster_generated_at = datetime.now(timezone.utc)
         item.poster_provider = provider
-        item.style_hash = self._decorator.style_fingerprint(overlay_options, text_options, apply_style)
+        item.style_hash = self._decorator.style_fingerprint(overlay_options, text_options, apply_style,
+                                                            badge_options)
         if not uploaded:
             item.poster_uploaded_at = None
         item.error_message = None
@@ -508,12 +517,18 @@ class LibraryPosterService:
                           title: Optional[str] = None,
                           overlay_options: Optional[OverlayOptions] = None,
                           text_options: Optional[TextOptions] = None,
-                          apply_style: bool = True) -> Optional[StoredPoster]:
-        poster_bytes = self._decorator.decorate_poster(poster_url, title or item.title,
-                                                       jpeg_quality=jpeg_quality,
-                                                       overlay_options=overlay_options,
-                                                       text_options=text_options,
-                                                       apply_style=apply_style)
+                          apply_style: bool = True,
+                          badge_options: Optional[BadgeOptions] = None) -> Optional[StoredPoster]:
+        poster_bytes = self._decorator.decorate_poster(
+            poster_url, title or item.title,
+            jpeg_quality=jpeg_quality,
+            overlay_options=overlay_options,
+            text_options=text_options,
+            apply_style=apply_style,
+            badge_options=badge_options,
+            badge_values=badge_values(item.media_resolution, item.video_codec,
+                                      item.audio_codec, item.audio_channels,
+                                      item.audience_rating))
         if not poster_bytes:
             return None
 
@@ -666,8 +681,8 @@ class LibraryPosterService:
     def get_style_staleness(self, library_id: int) -> StyleStaleness:
         with library_session(self._session_factory) as (repo, session):
             style = self._get_library_style(session, library_id)
-            current_hash = self._decorator.style_fingerprint(style.overlay_options,
-                                                             style.text_options)
+            current_hash = self._decorator.style_fingerprint(
+                style.overlay_options, style.text_options, badge_options=style.badge_options)
             stale, total = repo.count_style_staleness(
                 LibraryItemSearch(library_id=library_id, processed=True), current_hash)
             return StyleStaleness(stale=stale, total=total)

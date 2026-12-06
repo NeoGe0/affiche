@@ -195,6 +195,7 @@ describe('MediaServersSettings saving', () => {
       auto_pickup_action: 'sync',
       overlay_options: null,
       text_options: null,
+      badge_options: null,
       style_profile_id: null,
     });
   });

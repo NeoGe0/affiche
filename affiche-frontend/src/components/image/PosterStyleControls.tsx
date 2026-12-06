@@ -2,9 +2,16 @@ import { useId, type ReactNode } from 'react';
 
 import { useCapsOnlyFont } from '../../hooks/useCapsOnlyFont';
 
+import { BADGE_LAYOUTS, layoutHasBackground, layoutPatch, layoutUsesCorner } from './badges';
 import { fontBaseName } from './fontName';
 import { fontChoices } from './fontChoices';
-import type { GenerationOptions, OverlayOptions, TextOptions } from '../../types';
+import type {
+  BadgeLayout,
+  BadgeOptions,
+  GenerationOptions,
+  OverlayOptions,
+  TextOptions,
+} from '../../types';
 import styles from './PosterStyleControls.module.css';
 
 interface PosterStyleControlsProps {
@@ -12,6 +19,9 @@ interface PosterStyleControlsProps {
   textOptions: TextOptions;
   onOverlayChange: (changes: Partial<OverlayOptions>) => void;
   onTextChange: (changes: Partial<TextOptions>) => void;
+
+  badgeOptions?: BadgeOptions;
+  onBadgeChange?: (changes: Partial<BadgeOptions>) => void;
 
   jpegQuality?: number;
   onQualityChange?: (quality: GenerationOptions['jpeg_quality']) => void;
@@ -46,6 +56,8 @@ export function PosterStyleControls({
   jpegQuality,
   onOverlayChange,
   onTextChange,
+  badgeOptions,
+  onBadgeChange,
   onQualityChange,
   fonts,
   titleSlot,
@@ -559,6 +571,204 @@ export function PosterStyleControls({
           </div>
         </div>
       </details>
+
+      {badgeOptions && onBadgeChange && (
+        <div className={styles.group} role="group" aria-labelledby={`${uid}-badges`}>
+          <h4 className={styles.groupTitle} id={`${uid}-badges`}>Badges</h4>
+
+          <div className={styles.row}>
+            <label className={styles.checkbox}>
+              <input
+                type="checkbox"
+                checked={badgeOptions.enabled}
+                onChange={(e) => onBadgeChange({ enabled: e.target.checked })}
+              />
+              <span>Show media quality badges</span>
+            </label>
+          </div>
+
+          {badgeOptions.enabled && (
+            <>
+              <div className={styles.row}>
+                <label className={styles.label} htmlFor={`${uid}-badge-layout`}>Layout</label>
+                <select
+                  id={`${uid}-badge-layout`}
+                  className={styles.select}
+                  value={badgeOptions.layout}
+                  onChange={(e) =>
+                    onBadgeChange(layoutPatch(e.target.value as BadgeLayout))
+                  }
+                >
+                  {BADGE_LAYOUTS.map(({ value, label }) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className={styles.row}>
+                <label className={styles.label} htmlFor={`${uid}-badge-corner`}>Side</label>
+                <select
+                  id={`${uid}-badge-corner`}
+                  className={styles.select}
+                  value={badgeOptions.corner}
+                  disabled={!layoutUsesCorner(badgeOptions.layout)}
+                  onChange={(e) =>
+                    onBadgeChange({ corner: e.target.value as BadgeOptions['corner'] })
+                  }
+                >
+                  <option value="left">Left</option>
+                  <option value="right">Right</option>
+                </select>
+              </div>
+
+              <div className={styles.row}>
+                <label className={styles.label} htmlFor={`${uid}-badge-text-color`}>Text color</label>
+                <div className={styles.colorRow}>
+                  <input
+                    id={`${uid}-badge-text-color`}
+                    type="color"
+                    className={styles.colorInput}
+                    value={badgeOptions.text_color}
+                    onChange={(e) => onBadgeChange({ text_color: e.target.value })}
+                  />
+                  <span className={styles.colorValue}>{badgeOptions.text_color}</span>
+                </div>
+              </div>
+              <div className={styles.row}>
+                <label className={styles.label} htmlFor={`${uid}-badge-text-opacity`}>Text opacity</label>
+                <div className={styles.sliderWrapper}>
+                  <input
+                    id={`${uid}-badge-text-opacity`}
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="5"
+                    className={styles.slider}
+                    value={asPercent(badgeOptions.text_opacity)}
+                    onChange={(e) => onBadgeChange({ text_opacity: fromPercent(e.target.value) })}
+                  />
+                  <span className={styles.sliderValue}>{asPercent(badgeOptions.text_opacity)}%</span>
+                </div>
+              </div>
+              <div className={styles.row}>
+                <label className={styles.label} htmlFor={`${uid}-badge-text-size`}>Text size</label>
+                <div className={styles.sliderWrapper}>
+                  <input
+                    id={`${uid}-badge-text-size`}
+                    type="range"
+                    min="50"
+                    max="200"
+                    step="5"
+                    className={styles.slider}
+                    value={asPercent(badgeOptions.text_size)}
+                    onChange={(e) => onBadgeChange({ text_size: fromPercent(e.target.value) })}
+                  />
+                  <span className={styles.sliderValue}>{asPercent(badgeOptions.text_size)}%</span>
+                </div>
+              </div>
+              <div className={styles.row}>
+                <label className={styles.label} htmlFor={`${uid}-badge-background-color`}>Background color</label>
+                <div className={styles.colorRow}>
+                  <input
+                    id={`${uid}-badge-background-color`}
+                    type="color"
+                    className={styles.colorInput}
+                    value={badgeOptions.background_color}
+                    disabled={!layoutHasBackground(badgeOptions.layout)}
+                    onChange={(e) => onBadgeChange({ background_color: e.target.value })}
+                  />
+                  <span className={styles.colorValue}>{badgeOptions.background_color}</span>
+                </div>
+              </div>
+              <div className={styles.row}>
+                <label className={styles.label} htmlFor={`${uid}-badge-background-opacity`}>Background opacity</label>
+                <div className={styles.sliderWrapper}>
+                  <input
+                    id={`${uid}-badge-background-opacity`}
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="5"
+                    className={styles.slider}
+                    value={asPercent(badgeOptions.background_opacity)}
+                    disabled={!layoutHasBackground(badgeOptions.layout)}
+                    onChange={(e) => onBadgeChange({ background_opacity: fromPercent(e.target.value) })}
+                  />
+                  <span className={styles.sliderValue}>{asPercent(badgeOptions.background_opacity)}%</span>
+                </div>
+              </div>
+              <div className={styles.row}>
+                <label className={styles.label} htmlFor={`${uid}-badge-background-size`}>Background size</label>
+                <div className={styles.sliderWrapper}>
+                  <input
+                    id={`${uid}-badge-background-size`}
+                    type="range"
+                    min="0"
+                    max="300"
+                    step="10"
+                    className={styles.slider}
+                    value={asPercent(badgeOptions.background_size)}
+                    disabled={!layoutHasBackground(badgeOptions.layout)}
+                    onChange={(e) => onBadgeChange({ background_size: fromPercent(e.target.value) })}
+                  />
+                  <span className={styles.sliderValue}>{asPercent(badgeOptions.background_size)}%</span>
+                </div>
+              </div>
+
+              <div className={styles.row}>
+                <label className={styles.checkbox}>
+                  <input
+                    type="checkbox"
+                    checked={badgeOptions.show_resolution}
+                    onChange={(e) => onBadgeChange({ show_resolution: e.target.checked })}
+                  />
+                  <span>Resolution</span>
+                </label>
+              </div>
+              <div className={styles.row}>
+                <label className={styles.checkbox}>
+                  <input
+                    type="checkbox"
+                    checked={badgeOptions.show_video_codec}
+                    onChange={(e) => onBadgeChange({ show_video_codec: e.target.checked })}
+                  />
+                  <span>Video format</span>
+                </label>
+              </div>
+              <div className={styles.row}>
+                <label className={styles.checkbox}>
+                  <input
+                    type="checkbox"
+                    checked={badgeOptions.show_audio_codec}
+                    onChange={(e) => onBadgeChange({ show_audio_codec: e.target.checked })}
+                  />
+                  <span>Audio format</span>
+                </label>
+              </div>
+              <div className={styles.row}>
+                <label className={styles.checkbox}>
+                  <input
+                    type="checkbox"
+                    checked={badgeOptions.show_audio_channels}
+                    onChange={(e) => onBadgeChange({ show_audio_channels: e.target.checked })}
+                  />
+                  <span>Audio channels</span>
+                </label>
+              </div>
+              <div className={styles.row}>
+                <label className={styles.checkbox}>
+                  <input
+                    type="checkbox"
+                    checked={badgeOptions.show_score}
+                    onChange={(e) => onBadgeChange({ show_score: e.target.checked })}
+                  />
+                  <span>Audience score</span>
+                </label>
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       {jpegQuality !== undefined && onQualityChange && (
         <details className={`${styles.group} ${styles.foldedGroup}`}>

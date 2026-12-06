@@ -180,6 +180,7 @@ class PlexService(MediaServerConnector):
             tmdb_id=data['tmdb_id'],
             tvdb_id=data['tvdb_id'],
             poster_url=data['poster_url'],
+            audience_rating=data['audience_rating'],
             **self._extract_media_info(item),
         )
 
@@ -203,6 +204,7 @@ class PlexService(MediaServerConnector):
             tmdb_id=data['tmdb_id'],
             tvdb_id=data['tvdb_id'],
             poster_url=data['poster_url'],
+            audience_rating=data['audience_rating'],
             **self._extract_media_info(item),
         )
 
@@ -403,6 +405,7 @@ class PlexService(MediaServerConnector):
             'year': getattr(item, 'year', None),
             'release_date': getattr(item, 'originallyAvailableAt', None),
             'rating': getattr(item, 'rating', None),
+            'audience_rating': getattr(item, 'audienceRating', None),
             'added_at': getattr(item, 'addedAt', None),
             'updated_at': getattr(item, 'updatedAt', None),
             'imdb_id': None,
