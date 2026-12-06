@@ -1,9 +1,7 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-    paths-ignore: ["**.md", "docs/**", "LICENSE"]
+  workflow_call:
   pull_request:
     paths-ignore: ["**.md", "docs/**", "LICENSE"]
   workflow_dispatch:
@@ -20,7 +18,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.14"
           cache: pip
           cache-dependency-path: affiche-backend/requirements.txt
 
@@ -45,8 +43,8 @@ jobs:
 
       - run: npm ci
 
-      - name: Typecheck
-        run: npx tsc --noEmit -p tsconfig.app.json
+      - name: Typecheck and build
+        run: npm run build
 
       - name: Lint
         run: npm run lint
