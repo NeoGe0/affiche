@@ -21,6 +21,7 @@ def session():
     s = sessionmaker(bind=engine)()
     yield s
     s.close()
+    engine.dispose()
 
 def _seed_show_season(session):
     ms = MediaServerEntity(name="P", type=MediaServerType.PLEX, url="u", token="t", enabled=True)

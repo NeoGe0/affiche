@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Tuple
 
 import bcrypt
-from jose import JWTError, jwt
+import jwt
 
 from affiche.app.auth.model.user import User, UserRole
 from affiche.app.auth.service.user_repository import UserRepository
@@ -140,7 +140,7 @@ class AuthService:
             return None
         try:
             payload = jwt.decode(token, get_auth_secret(), algorithms=[_JWT_ALGORITHM])
-        except JWTError:
+        except jwt.InvalidTokenError:
             return None
         username = payload.get("sub")
         if not username:

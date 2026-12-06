@@ -57,6 +57,7 @@ def engine():
     yield engine
 
     Base.metadata.drop_all(engine)
+    engine.dispose()
 
 @pytest.fixture(scope="function")
 def session(engine) -> Session:

@@ -162,7 +162,7 @@ def test_the_text_colour_is_the_one_asked_for():
     result = BadgeRenderer().render(
         black, ["HEVC"], BadgeOptions(layout="title", text_color="#FF0000")).convert("RGB")
 
-    reds = [px for px in result.getdata() if px[0] > 200]
+    reds = [px for px in result.get_flattened_data() if px[0] > 200]
     assert reds and all(g < 40 and b < 40 for _, g, b in reds)
 
 def test_a_larger_text_size_draws_wider_badges():

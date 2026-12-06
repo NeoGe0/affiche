@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 from affiche.api.schemas.library import LibraryItemResponse
 from affiche.app.filestore.filestore import FileStoreService
@@ -26,8 +26,7 @@ class CollectionResponse(BaseModel):
     poster_version: Optional[str] = None
     source_poster_version: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
     @classmethod
     def of(cls, library_id: int, collection, member_count: int,

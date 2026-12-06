@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
-from jose import jwt
+import jwt
 
 import affiche.main as main_module  # noqa: F401  (initialize the package before service imports)
 from affiche.app.auth.model.user import User

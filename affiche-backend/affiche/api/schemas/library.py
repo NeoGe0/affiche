@@ -3,7 +3,7 @@ from enum import Enum
 from typing import Dict, Optional, List, Tuple
 
 from fastapi import HTTPException
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 from affiche.api.schemas.settings_schema import (BadgeOptionsResponse, OverlayOptionsResponse,
                                                  TextOptionsResponse)
@@ -48,8 +48,7 @@ class Library(LibraryBase):
     media_count: Optional[int] = None
     enabled: Optional[bool] = True
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class LibraryItemResponse(BaseModel):
     id: int
@@ -87,8 +86,7 @@ class LibraryItemResponse(BaseModel):
     audience_rating: Optional[float] = None
     deleted_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
     @classmethod
     def of(cls, library_id: int, item, store: FileStoreService) -> "LibraryItemResponse":
@@ -123,8 +121,7 @@ class ItemSeason(BaseModel):
     poster_version: Optional[str] = None
     source_poster_version: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
     @classmethod
     def of(cls, library_id: int, item_id: int, season, store: FileStoreService) -> "ItemSeason":
@@ -165,8 +162,7 @@ class ItemEpisode(BaseModel):
     media_bitrate: Optional[int] = None
     media_size_bytes: Optional[int] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class LibraryWithItems(Library):
     items: List[LibraryItemResponse] = []

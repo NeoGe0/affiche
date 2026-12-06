@@ -2,14 +2,10 @@ from datetime import datetime, timezone
 
 import pytest
 from cryptography.fernet import Fernet
-from sqlalchemy import create_engine, text
+from sqlalchemy import DateTime, bindparam, create_engine, text
 from sqlalchemy.orm import sessionmaker
 
-from affiche.config import Base
-from affiche.app.mediaserver.connector.media_server_entity import MediaServerEntity  # noqa: F401
-from affiche.app.service_configuration.connector.service_configuration_entity import (  # noqa: F401
-    ServiceConfigurationEntity,
-)
+from affiche.models import Base
 from affiche.config.env_config import LEGACY_ENCRYPTION_KEY
 from affiche.config.secrets_migration import reencrypt_legacy_secrets
 
@@ -25,7 +21,8 @@ def migration_db(monkeypatch, tmp_path):
     monkeypatch.setattr(
         "affiche.config.secrets_migration.get_encryption_key", lambda: current_key
     )
-    return engine, Fernet(current_key)
+    yield engine, Fernet(current_key)
+    engine.dispose()
 
 def _insert_media_server(engine, ciphertext: str, name: str = "plex") -> None:
     with engine.begin() as conn:
@@ -34,7 +31,7 @@ def _insert_media_server(engine, ciphertext: str, name: str = "plex") -> None:
                 "INSERT INTO media_server (name, type, url, token, enabled, "
                 "webhook_enabled, created_at, updated_at) "
                 "VALUES (:name, 'PLEX', 'http://x', :token, 1, 0, :now, :now)"
-            ),
+            ).bindparams(bindparam("now", type_=DateTime)),
             {"name": name, "token": ciphertext, "now": datetime.now(timezone.utc)},
         )
 

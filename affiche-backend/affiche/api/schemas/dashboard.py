@@ -1,6 +1,6 @@
 from typing import List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 class ItemStats(BaseModel):
     total: int
@@ -10,8 +10,7 @@ class ItemStats(BaseModel):
     locked: int
     uploaded: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class DashboardLibraryResponse(BaseModel):
     library_id: int
@@ -23,15 +22,13 @@ class DashboardLibraryResponse(BaseModel):
     media_server_type: str
     stats: ItemStats
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class ProviderShareResponse(BaseModel):
     provider: str
     count: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class DashboardTask(BaseModel):
     task_id: str
